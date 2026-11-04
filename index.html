@@ -2555,22 +2555,51 @@ async function sbLoadAll(table,order){
   const cols=table==='cs_tiket'?tiketCols:komplainCols;
   const colStr=encodeURIComponent(cols);
   const SIZE=1000;
+  // Ordering MUST be unique, otherwise LIMIT/OFFSET pagination skips rows
+  // (rows with identical year+month have no stable position between requests →
+  //  some rows never appear on any page). Always append "id" as tiebreaker.
+  const ordQ=/(^|,|%2C)id$/.test(order)?order:order+'%2Cid';
   // First get total count
   try{
     var countRes=await sbFetch(table+'?select=count&limit=1',{});
     var total=countRes&&countRes[0]?countRes[0].count:0;
-  }catch(e){total=90000;}
-  var pages=Math.ceil(total/SIZE);
+  }catch(e){total=0;}
+  // Never paginate blind: if the count request failed, fetch until a short page
+  // instead of silently dropping the tail (this used to cut the newest months).
+  var pages=total>0?Math.ceil(total/SIZE):0;
   // Fetch all pages in parallel (batches of 10 to avoid overwhelming browser)
   var allRows=[];
-  for(var batch=0;batch<pages;batch+=10){
-    var promises=[];
-    for(var p=batch;p<batch+10&&p<pages;p++){
-      var off=p*SIZE;
-      promises.push(sbFetch(table+'?select='+colStr+'&order='+order+'&offset='+off+'&limit='+SIZE,{headers:{'Range-Unit':'items','Range':off+'-'+(off+SIZE-1)}}).catch(function(e){console.warn(table,'page',off,':',e.message);return[];}));
+  function fetchPage(off,attempt){
+    return sbFetch(table+'?select='+colStr+'&order='+ordQ+'&offset='+off+'&limit='+SIZE,{headers:{'Range-Unit':'items','Range':off+'-'+(off+SIZE-1)}}).catch(function(e){
+      if(attempt<2){return new Promise(function(res){setTimeout(res,600);}).then(function(){return fetchPage(off,attempt+1);});}
+      console.warn(table,'page',off,'FAILED after retry:',e.message);
+      return null;
+    });
+  }
+  if(pages>0){
+    for(var batch=0;batch<pages;batch+=10){
+      var promises=[];
+      for(var p=batch;p<batch+10&&p<pages;p++){
+        var off=p*SIZE;
+        promises.push(fetchPage(off,0));
+      }
+      var results=await Promise.all(promises);
+      results.forEach(function(r){if(r&&r.length>0)allRows.push.apply(allRows,r);});
     }
-    var results=await Promise.all(promises);
-    results.forEach(function(r){if(r&&r.length>0)allRows.push.apply(allRows,r);});
+  }else{
+    // Fallback: walk pages until we get a short page, with a hard safety cap
+    var off2=0,guard=0;
+    while(guard<500){
+      var chunk=await fetchPage(off2,0);
+      if(!chunk)break;
+      allRows.push.apply(allRows,chunk);
+      if(chunk.length<SIZE)break;
+      off2+=SIZE;guard++;
+    }
+  }
+  if(total>0&&allRows.length<total){
+    console.warn(table,'incomplete load:',allRows.length+'/'+total);
+    setSyncStatus('error','⚠ '+N(allRows.length)+'/'+N(total)+' rows');
   }
   return allRows;
 }
