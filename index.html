@@ -796,13 +796,13 @@ canvas{display:block;width:100%!important;}
 <div class="page" id="page-broadcast">
   <div class="ph">
     <div><div class="ph-title">📣 Broadcast Cost — Estimasi Biaya BC</div><div class="ph-sub">Volume tiket berlabel BC beserta estimasi biaya pesan broadcast</div></div>
-    <span class="badge badge-blue">BC × Rp 356,65 · mulai Okt 2026</span>
+    <span class="badge badge-blue">BC × Rp 500 · mulai Nov 2026</span>
   </div>
   <div class="sl">Key Performance Indicators</div>
   <div class="g4">
     <div class="kpi" style="--kc:var(--blue);--ki:var(--blue-l)"><div class="kpi-accent"></div><div class="kpi-icon">📣</div><div class="kpi-label">Tiket BC</div><div class="kpi-val" id="bc-count">–</div><div class="kpi-sub">Berlabel "BC" (broadcast)</div></div>
     <div class="kpi" style="--kc:var(--amber);--ki:var(--amber-l)"><div class="kpi-accent"></div><div class="kpi-icon">💰</div><div class="kpi-label">Estimasi Cost BC</div><div class="kpi-val" id="bc-cost">–</div><div class="kpi-sub">Tiket BC × rate per bulan</div></div>
-    <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">🏷️</div><div class="kpi-label">Rate per Pesan</div><div class="kpi-val">Rp 356,65</div><div class="kpi-sub">Mulai 1 Okt 2026 · sebelumnya Rp 372</div></div>
+    <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">🏷️</div><div class="kpi-label">Rate per Pesan</div><div class="kpi-val">Rp 500</div><div class="kpi-sub">Mulai 1 Nov 2026 · Okt 2026 Rp 356,65 · s.d. Sep 2026 Rp 372</div></div>
     <div class="kpi" style="--kc:var(--green);--ki:var(--green-l)"><div class="kpi-accent"></div><div class="kpi-icon">📉</div><div class="kpi-label">Cost Periode Sebelumnya</div><div class="kpi-val" id="bc-prev">–</div><div class="kpi-trend" id="bc-cost-trend"></div><div class="kpi-sub">Pembanding hemat / boros</div></div>
   </div>
   <div class="sl">Tren &amp; Cost per Bulan</div>
@@ -812,7 +812,7 @@ canvas{display:block;width:100%!important;}
   </div>
   <div class="sl">Breakdown Agent</div>
   <div class="panel g1"><div class="panel-head"><div class="panel-title">Estimasi Cost per Agent</div><div style="font-size:11px;color:var(--t3)">Jumlah tiket · cost</div></div><div id="bc-cost-agent"></div></div>
-  <div style="font-size:11px;color:var(--t3);margin:-4px 0 18px 2px;line-height:1.55">📌 <b>Catatan:</b> angka ini <b>estimasi</b> — dihitung dari <b>jumlah tiket berlabel BC</b> × <b>rate per pesan</b>, bukan jumlah pesan broadcast yang benar-benar terkirim. <b>Rate:</b> Rp 372 s.d. Sep 2026, lalu <b>Rp 356,65 per delivered message</b> (biaya Service Message Meta) mulai <b>1 Okt 2026</b> — jadi cost per bulan dihitung pakai rate yang berlaku di bulan itu. Angka mengikuti filter tanggal / agent / produk yang aktif.</div>
+  <div style="font-size:11px;color:var(--t3);margin:-4px 0 18px 2px;line-height:1.55">📌 <b>Catatan:</b> angka ini <b>estimasi</b> — dihitung dari <b>jumlah tiket berlabel BC</b> × <b>rate per pesan</b>, bukan jumlah pesan broadcast yang benar-benar terkirim. <b>Rate:</b> Rp 372 s.d. Sep 2026 → <b>Rp 356,65 per delivered message</b> (biaya Service Message Meta) Okt 2026 → <b>Rp 500</b> mulai <b>1 Nov 2026</b> — jadi cost per bulan dihitung pakai rate yang berlaku di bulan itu. Angka mengikuti filter tanggal / agent / produk yang aktif.</div>
 </div>
 
 <!-- PAGE: KOMPLAIN -->
@@ -1501,10 +1501,12 @@ function buildTiket(){
 }
 
 // ── MENU: BROADCAST COST ──
-const BC_RATE_OLD=372;      // Rp per pesan BC (rate 2025)
-const BC_RATE_NEW=356.65;   // Rp per delivered message (Service Message Meta) mulai 1 Okt 2026
-const BC_RATE_CUTOFF=202610; // YYYYMM: Okt 2026 dst pakai rate baru
-function bcRate(ym){return (ym>=BC_RATE_CUTOFF)?BC_RATE_NEW:BC_RATE_OLD;}
+const BC_RATE_OLD=372;        // Rp per pesan BC s.d. Sep 2026
+const BC_RATE_OCT=356.65;     // Rp per delivered message (Service Message Meta) — Okt 2026
+const BC_RATE_NOV=500;        // Rp per pesan BC — mulai Nov 2026
+const BC_RATE_CUTOFF_OCT=202610; // YYYYMM: Okt 2026
+const BC_RATE_CUTOFF_NOV=202611; // YYYYMM: Nov 2026 dst
+function bcRate(ym){return (ym>=BC_RATE_CUTOFF_NOV)?BC_RATE_NOV:((ym>=BC_RATE_CUTOFF_OCT)?BC_RATE_OCT:BC_RATE_OLD);}
 function bcCost(rows){let c=0;for(let i=0;i<rows.length;i++){c+=bcRate(rows[i][0]*100+rows[i][1]);}return c;}
 function fmtRate(v){return "Rp "+v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fmtRp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID');}
@@ -1568,7 +1570,7 @@ function buildBCCost(){
   cEl.textContent=N(n);
   document.getElementById('bc-cost').textContent=fmtRp(cost);
   const fEl=document.getElementById('fc-broadcast');
-  if(fEl)fEl.textContent=N(n)+' tiket BC · '+fmtRp(cost)+' · rate '+fmtRate(BC_RATE_OLD)+' (s.d. Sep 2026) / '+fmtRate(BC_RATE_NEW)+' (Okt 2026+)';
+  if(fEl)fEl.textContent=N(n)+' tiket BC · '+fmtRp(cost)+' · rate '+fmtRate(BC_RATE_OLD)+' (s.d. Sep 2026) / '+fmtRate(BC_RATE_OCT)+' (Okt 2026) / '+fmtRate(BC_RATE_NOV)+' (Nov 2026+)';
   // Perbandingan dengan periode sebelumnya (turun = hemat)
   try{
     const prev=getBCPrevRows();
