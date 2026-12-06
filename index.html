@@ -863,6 +863,7 @@ canvas{display:block;width:100%!important;}
       <div class="oh-f"><label>Jam mulai</label><select id="oh-start"></select></div>
       <div class="oh-f"><label>Jam selesai</label><select id="oh-end"></select></div>
       <div class="oh-f"><label>Hari kerja CS</label><div class="oh-days" id="oh-days"></div></div>
+      <div class="oh-f"><label>Periode</label><select id="oh-month"><option value="">Semua periode</option></select></div>
     </div>
     <div class="oh-presets-wrap">
       <div class="oh-plabel">Skenario cepat</div>
@@ -885,6 +886,14 @@ canvas{display:block;width:100%!important;}
     <div id="oh-compare"></div>
   </div>
 
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-head" style="margin-bottom:10px">
+      <div class="panel-title">Kepadatan Tiket per Bulan</div>
+      <div style="font-size:11px;color:var(--t3)">klik batang untuk filter bulan tersebut</div>
+    </div>
+    <div style="position:relative;height:180px"><canvas id="oh-month-chart"></canvas></div>
+  </div>
+
   <div class="sl">Key Performance Indicators</div>
   <div class="g4" id="oh-kpis"></div>
 
@@ -905,7 +914,9 @@ canvas{display:block;width:100%!important;}
 
   <div class="sl">Pola Hari &amp; Jam</div>
   <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head"><div class="panel-title">Peta Kepadatan Tiket</div><div style="font-size:11px;color:var(--t3)">makin gelap = makin ramai · semua tahun digabung</div></div>
+    <div class="panel-head"><div class="panel-title">Peta Kepadatan Tiket</div>
+      <div class="oh-legend"><span><i style="background:#86efac"></i>di bawah 100 tiket</span><span><i style="background:#dc2626"></i>100 tiket ke atas</span></div>
+    </div>
     <div id="oh-heat" style="overflow-x:auto"></div>
   </div>
 
@@ -3433,76 +3444,102 @@ function doExportCSV() {
 <script type="application/json" id="OH_DATA">{"meta":{"rows_total":102301,"junk":12050,"used":102301,"range":["2024-02-02 14:56:00","2026-12-06 15:52:00"],"years":[2024,2025,2026]},"grid":{"2024":[[55,35,21,22,20,45,85,192,260,289,294,302,256,271,287,307,282,244,234,192,173,150,142,94],[38,32,22,13,17,33,107,139,233,219,286,263,226,217,249,272,251,221,231,180,158,162,152,112],[70,32,11,10,21,32,62,105,189,223,235,257,216,233,245,205,222,213,198,167,156,125,141,92],[42,25,21,15,11,44,65,133,176,259,243,243,209,247,203,212,215,185,182,190,181,143,176,94],[60,32,23,17,16,43,81,139,233,258,266,242,214,238,251,228,217,209,191,160,146,142,141,105],[47,28,19,22,17,25,49,106,165,192,199,227,170,205,171,191,168,196,182,143,150,131,111,91],[52,34,19,18,12,27,58,106,117,139,184,185,191,188,215,185,186,209,152,148,156,134,146,96]],"2025":[[52,30,22,15,22,75,158,304,437,450,484,461,440,427,434,363,345,298,335,268,266,219,193,121],[70,30,18,27,24,65,157,227,389,482,422,402,435,393,373,380,298,315,271,274,240,187,198,101],[53,44,25,17,26,76,148,270,326,367,378,465,362,386,374,347,304,294,264,250,208,221,208,109],[58,31,23,15,27,67,107,174,294,386,338,376,353,374,403,336,321,276,248,224,238,204,170,87],[44,23,16,19,18,49,83,165,267,369,358,357,364,324,326,326,332,310,240,234,203,189,196,94],[68,37,24,14,20,47,99,147,225,306,280,272,352,253,293,248,240,202,224,187,161,173,161,100],[55,33,16,16,23,47,91,114,154,217,250,220,271,260,265,201,213,225,215,190,202,211,148,104]],"2026":[[59,38,21,22,31,93,204,340,492,638,612,627,584,536,478,484,451,348,336,317,277,214,210,123],[60,43,26,25,32,87,190,285,452,507,487,497,492,458,457,396,368,332,275,285,266,229,197,106],[61,41,30,29,41,81,142,245,376,461,476,429,613,467,455,375,372,295,275,261,241,257,187,100],[73,41,27,19,26,77,147,232,339,460,486,412,561,408,414,392,366,305,285,246,224,198,199,123],[69,37,19,23,34,69,136,251,381,516,445,407,483,458,394,390,375,314,252,248,220,212,170,111],[83,35,29,26,27,53,94,161,283,370,351,350,427,361,304,290,306,245,249,213,193,185,186,123],[84,46,27,27,33,58,109,138,229,265,353,346,379,349,309,319,276,266,244,234,215,205,164,109]]},"frt":{"2024":[[[204912.0,45],[82450.0,33],[28918.0,18],[48865.0,20],[22090.0,19],[69444.0,43],[95145.0,81],[65276.0,189],[32035.0,255],[12197.0,279],[13081.0,288],[12415.0,290],[24247.0,239],[17215.0,246],[10979.0,265],[11232.0,274],[13885.0,241],[9636.0,211],[8373.0,203],[39789.0,176],[16498.0,148],[6189.0,126],[153488.0,106],[244322.0,83]],[[181951.0,36],[118271.0,31],[57756.0,21],[15435.0,13],[41134.0,17],[68140.0,33],[110980.0,106],[59330.0,137],[45424.0,229],[12170.0,217],[40923.0,282],[22377.0,255],[85571.0,218],[16829.0,207],[15150.0,220],[41450.0,245],[19524.0,224],[8809.0,184],[7397.0,197],[5864.0,149],[6790.0,134],[11767.0,149],[47684.0,125],[673841.0,103]],[[419759.0,64],[60878.0,28],[38237.0,9],[14541.0,9],[54187.0,20],[55007.0,29],[58780.0,60],[26495.0,98],[13145.0,178],[9697.0,209],[9926.0,225],[13446.0,247],[44475.0,203],[24284.0,218],[21969.0,225],[8137.0,192],[7867.0,201],[18187.0,182],[8024.0,174],[9416.0,136],[7223.0,131],[48390.0,107],[103110.0,119],[460719.0,79]],[[197385.0,36],[151757.0,20],[98305.0,16],[12863.0,11],[16482.0,10],[59391.0,39],[62097.0,60],[42065.0,122],[5634.0,165],[8828.0,246],[8661.0,234],[18267.0,219],[22033.0,189],[9148.0,216],[9700.0,180],[8911.0,197],[8312.0,201],[7594.0,160],[14308.0,168],[8928.0,174],[11289.0,160],[13564.0,127],[93857.0,132],[429055.0,82]],[[277781.0,55],[162817.0,30],[16251.0,16],[10164.0,16],[35518.0,14],[46089.0,41],[62251.0,77],[22213.0,135],[5925.0,211],[6176.0,246],[15212.0,243],[22949.0,224],[14123.0,202],[4923.0,215],[8147.0,229],[8576.0,206],[5002.0,191],[6708.0,180],[8971.0,180],[20122.0,142],[9792.0,123],[19410.0,130],[56758.0,116],[653979.0,88]],[[114651.0,44],[62818.0,25],[19027.0,16],[53530.0,19],[64336.0,16],[44439.0,24],[46599.0,45],[33562.0,102],[9391.0,152],[6721.0,168],[5862.0,181],[9420.0,203],[8161.0,156],[5393.0,173],[2430.0,150],[4338.0,165],[6077.0,146],[7372.0,168],[7297.0,149],[5106.0,126],[6645.0,124],[40282.0,108],[102968.0,94],[390373.0,79]],[[156445.0,47],[209936.0,31],[42195.0,16],[31815.0,17],[44763.0,12],[32210.0,24],[76577.0,54],[27420.0,98],[8445.0,106],[10816.0,128],[11176.0,166],[19882.0,158],[10661.0,174],[9290.0,169],[8311.0,184],[4965.0,163],[3854.0,158],[10097.0,178],[7277.0,131],[41301.0,135],[3271.0,126],[41684.0,118],[245991.0,124],[423371.0,82]]],"2025":[[[248390.0,41],[112200.0,25],[108620.0,18],[16926.0,9],[30194.0,17],[102142.0,59],[103845.0,132],[55299.0,257],[11700.0,368],[10922.0,392],[14838.0,415],[14480.0,393],[45029.0,379],[10141.0,357],[9223.0,359],[10865.0,293],[9902.0,285],[9105.0,251],[15379.0,270],[10878.0,206],[59531.0,206],[36385.0,167],[61778.0,149],[444493.0,102]],[[215484.0,51],[136466.0,21],[48921.0,13],[93388.0,21],[73938.0,20],[93468.0,54],[115584.0,136],[37408.0,206],[8129.0,356],[5749.0,440],[13401.0,378],[6917.0,347],[24288.0,380],[5982.0,346],[6278.0,338],[5805.0,346],[4350.0,258],[10198.0,263],[10632.0,212],[9922.0,216],[9450.0,189],[5524.0,142],[60373.0,153],[115726.0,69]],[[150349.0,43],[173146.0,36],[35829.0,14],[31209.0,14],[62079.0,19],[68939.0,58],[49749.0,102],[54370.0,228],[17093.0,297],[18094.0,318],[9124.0,328],[12878.0,400],[40126.0,298],[12759.0,329],[7262.0,327],[5198.0,299],[4273.0,263],[7180.0,250],[7719.0,217],[4939.0,207],[6456.0,173],[4973.0,155],[161937.0,170],[119721.0,81]],[[148682.0,47],[140269.0,26],[69710.0,19],[5237.0,10],[77898.0,22],[84237.0,56],[118172.0,90],[84435.0,160],[12185.0,266],[12944.0,330],[10986.0,277],[9929.0,312],[34964.0,308],[11980.0,326],[7771.0,311],[8168.0,282],[6847.0,274],[8494.0,242],[6522.0,206],[5745.0,181],[6712.0,196],[5572.0,166],[91498.0,143],[183148.0,68]],[[113384.0,34],[89788.0,18],[11555.0,10],[31994.0,17],[18591.0,11],[53512.0,40],[44235.0,72],[23128.0,144],[10961.0,229],[8230.0,319],[14013.0,292],[10402.0,278],[26593.0,296],[6853.0,279],[3199.0,276],[5893.0,263],[27292.0,274],[7699.0,250],[5528.0,196],[6152.0,191],[4590.0,165],[17523.0,151],[51274.0,153],[187248.0,73]],[[67798.0,55],[110156.0,34],[93389.0,18],[50562.0,9],[40059.0,18],[78212.0,40],[66867.0,83],[20276.0,123],[6968.0,190],[6589.0,269],[6423.0,243],[6528.0,222],[22148.0,289],[6636.0,214],[3218.0,242],[2126.0,210],[2828.0,198],[2131.0,164],[4992.0,186],[1925.0,154],[2763.0,129],[51150.0,143],[43494.0,127],[300484.0,78]],[[170647.0,42],[50853.0,23],[52430.0,15],[105561.0,15],[58998.0,21],[97602.0,40],[75567.0,78],[26600.0,94],[4682.0,127],[6843.0,196],[10868.0,212],[6837.0,185],[18283.0,226],[4364.0,210],[4394.0,212],[1713.0,171],[2053.0,186],[3383.0,188],[5991.0,167],[6701.0,159],[3379.0,167],[4690.0,174],[50638.0,122],[316470.0,76]]],"2026":[[[319527.0,27],[187377.0,17],[37397.0,5],[98547.0,11],[58449.0,14],[127786.0,39],[170285.0,101],[84746.0,182],[23225.0,333],[28109.0,432],[27719.0,409],[23422.0,410],[32266.0,336],[20966.0,393],[14299.0,415],[15411.0,401],[15969.0,386],[11799.0,297],[15960.0,262],[14890.0,241],[10328.0,208],[8081.0,172],[85061.0,160],[424526.0,52]],[[303170.0,26],[149580.0,15],[83819.0,9],[65756.0,10],[32849.0,13],[88374.0,41],[65528.0,84],[34180.0,171],[14482.0,335],[13810.0,391],[16988.0,358],[16391.0,360],[21414.0,274],[11049.0,360],[11234.0,408],[8336.0,343],[8476.0,323],[13559.0,269],[16040.0,193],[12118.0,206],[16991.0,200],[8611.0,174],[34002.0,150],[322987.0,56]],[[217549.0,23],[181636.0,13],[245939.0,15],[86802.0,12],[93036.0,14],[142270.0,38],[96962.0,77],[77397.0,149],[15422.0,265],[22124.0,328],[20198.0,315],[17922.0,271],[144600.0,372],[18236.0,358],[9760.0,404],[9763.0,326],[8870.0,314],[12371.0,233],[9393.0,184],[11716.0,204],[55189.0,176],[9780.0,192],[9238.0,131],[104214.0,48]],[[370374.0,34],[302791.0,19],[171930.0,12],[63685.0,6],[81306.0,11],[90308.0,25],[114649.0,84],[52412.0,137],[12819.0,238],[19140.0,347],[21616.0,363],[14895.0,302],[45304.0,356],[12888.0,300],[9768.0,360],[11063.0,340],[11907.0,316],[9294.0,245],[10742.0,176],[8320.0,183],[15268.0,171],[9508.0,150],[14655.0,149],[350936.0,54]],[[369231.0,34],[279166.0,18],[121319.0,9],[80549.0,7],[84524.0,14],[59430.0,19],[82391.0,70],[80511.0,157],[16637.0,299],[21987.0,434],[24988.0,343],[15828.0,331],[42215.0,374],[14036.0,369],[8645.0,350],[8116.0,353],[9309.0,334],[10607.0,233],[8545.0,143],[31495.0,175],[9967.0,170],[5947.0,155],[6943.0,119],[103908.0,42]],[[172922.0,27],[169316.0,17],[196063.0,13],[117459.0,9],[120388.0,13],[108929.0,23],[101240.0,46],[42745.0,77],[15007.0,197],[13487.0,231],[17174.0,232],[14880.0,230],[20574.0,252],[13036.0,256],[7070.0,279],[9030.0,254],[7201.0,278],[10684.0,205],[13440.0,175],[8567.0,175],[6618.0,166],[23816.0,154],[20950.0,149],[260077.0,59]],[[276709.0,30],[159542.0,15],[172967.0,12],[146204.0,14],[59021.0,10],[63245.0,22],[87994.0,51],[52887.0,74],[10108.0,159],[8830.0,180],[12759.0,252],[12460.0,221],[17180.0,193],[12392.0,263],[73688.0,271],[44489.0,271],[6849.0,240],[8434.0,229],[16999.0,183],[11125.0,193],[8177.0,166],[15012.0,165],[5844.0,124],[345340.0,45]]]},"agents":{"(belum di-assign)":{"2024":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"2025":[[7,2,1,2,2,7,19,26,34,26,28,28,31,13,4,9,9,5,19,16,8,7,9,7],[8,4,0,3,0,4,13,9,13,20,15,16,30,13,4,3,2,7,13,17,14,4,9,14],[7,4,7,0,4,10,21,19,12,16,14,13,25,12,5,6,5,3,8,6,5,5,5,6],[6,5,2,3,3,7,11,7,9,16,19,17,18,9,11,1,6,4,1,8,7,7,5,10],[9,2,3,0,4,5,6,9,4,5,20,12,25,11,1,3,2,6,6,3,2,5,4,7],[6,1,1,2,0,5,10,14,12,13,9,14,24,7,7,6,8,6,6,6,3,1,4,11],[7,3,0,0,2,3,9,11,12,5,13,13,14,7,4,4,1,5,11,4,6,6,0,10]],"2026":[[32,20,16,9,17,51,99,147,139,180,175,163,239,108,38,65,44,41,64,64,48,32,24,69],[34,28,17,15,19,45,104,111,102,78,101,114,209,51,20,17,17,39,69,70,48,42,34,48],[38,28,14,17,27,43,62,92,98,120,143,135,232,91,23,31,21,42,72,43,42,44,35,52],[38,22,15,13,15,49,60,95,93,99,111,100,198,95,28,19,20,24,85,35,29,31,28,69],[35,19,10,16,20,49,66,94,69,78,93,68,107,75,14,10,18,42,85,42,34,26,22,68],[52,16,16,17,14,30,46,79,68,118,94,94,169,79,10,12,13,27,63,25,13,12,26,64],[51,28,15,13,22,35,57,59,49,66,74,95,173,62,16,27,15,27,55,32,40,29,25,64]]},"Ghaida Adnan Firas Fiddini":{"2024":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"2025":[[0,1,0,0,0,1,1,6,4,9,12,13,18,55,114,93,93,97,91,75,67,49,45,4],[2,1,0,0,0,1,3,2,12,14,14,15,5,22,54,63,46,52,31,42,42,30,36,21],[13,6,3,3,5,12,31,73,83,99,81,76,70,75,89,65,43,28,18,13,26,19,22,28],[11,9,5,2,3,19,28,64,89,134,123,118,97,109,58,50,50,17,29,17,16,16,21,22],[12,5,5,6,4,13,28,53,80,107,110,95,96,96,66,69,56,35,10,21,13,18,19,20],[11,6,3,3,2,10,27,23,32,106,70,72,76,60,46,51,28,24,39,16,17,23,20,9],[2,2,6,2,4,6,8,13,20,25,38,21,32,46,49,32,37,33,25,26,42,42,20,2]],"2026":[[3,0,1,0,1,4,12,19,28,31,44,56,42,103,280,280,266,205,194,166,158,132,111,9],[1,0,1,1,0,5,7,8,22,30,38,32,26,45,176,133,153,150,108,117,99,102,76,18],[8,6,4,4,6,15,26,58,75,125,109,101,109,129,133,132,95,61,53,59,56,64,47,33],[15,11,7,3,7,11,41,69,143,235,249,205,186,181,151,112,78,29,22,26,22,24,57,43],[29,16,5,6,14,15,57,130,237,368,284,280,287,285,192,210,154,40,17,16,21,26,24,12],[6,5,5,4,4,10,9,19,70,80,72,73,99,85,169,148,159,109,103,89,81,75,86,18],[8,3,3,2,1,5,10,15,31,37,51,63,44,83,175,176,139,156,127,115,99,93,74,5]]},"Iva Aulia Rakhma":{"2024":[[6,1,0,5,3,3,13,18,22,27,21,32,28,29,53,45,51,58,36,36,18,28,23,24],[8,6,1,3,1,0,5,12,21,19,23,24,19,27,55,47,60,51,59,36,30,31,30,12],[5,1,2,0,8,5,7,10,14,16,23,21,16,31,30,40,39,28,32,27,28,21,26,16],[6,4,1,2,4,2,4,11,17,21,22,28,17,35,30,20,27,30,20,29,24,30,70,43],[33,14,11,11,7,14,32,54,90,101,82,81,72,64,68,56,49,21,11,19,8,19,27,43],[18,17,5,12,6,11,18,47,59,61,70,70,49,62,41,61,30,35,24,14,20,21,14,13],[14,7,4,1,1,0,9,12,25,19,32,23,32,26,48,45,46,48,31,17,29,26,34,11]],"2025":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"2026":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},"Muhammad Daud Wiseto":{"2024":[[2,3,3,0,0,2,3,15,30,33,43,46,32,67,122,155,138,96,97,63,53,51,32,13],[0,1,1,0,2,1,3,6,11,13,25,31,15,27,55,66,48,42,48,36,39,30,26,7],[8,8,1,1,3,5,9,12,26,38,37,44,42,32,56,39,40,32,23,25,17,17,17,28],[15,11,8,8,2,17,23,46,74,102,80,85,74,79,21,10,13,5,9,11,18,8,22,44],[16,14,6,4,9,22,41,72,126,125,144,106,85,111,67,63,50,7,5,5,7,6,18,20],[13,5,8,4,5,4,17,32,58,64,60,68,62,78,69,67,39,29,28,20,29,23,11,14],[5,3,3,3,2,3,6,12,10,17,29,28,35,38,81,85,71,77,53,55,61,52,41,10]],"2025":[[9,5,2,5,3,10,39,68,132,148,155,155,128,162,185,141,140,121,95,91,102,80,68,62],[24,13,10,7,13,27,69,113,209,223,193,197,215,210,158,140,120,32,37,31,26,16,28,21],[8,5,4,2,3,17,46,77,74,98,113,161,85,130,162,147,119,104,94,105,78,88,83,46],[17,10,12,9,13,24,39,47,94,131,111,134,121,131,85,71,72,53,49,49,46,42,49,36],[19,14,7,12,8,25,42,90,162,213,196,212,198,175,198,188,187,103,70,76,60,70,85,42],[30,16,8,3,12,13,21,53,93,103,114,91,123,116,183,151,164,135,122,107,103,98,90,32],[9,14,4,6,7,13,20,25,43,90,74,75,68,107,164,136,146,121,123,112,108,124,89,30]],"2026":[[11,5,3,6,9,17,47,97,193,270,238,250,166,203,118,70,72,40,23,33,26,12,40,39],[21,12,7,8,11,27,72,139,290,360,313,315,224,344,256,230,162,48,27,35,34,28,20,7],[10,1,0,5,2,9,25,33,97,114,115,101,143,165,285,194,233,123,101,118,104,109,70,2],[5,2,0,1,0,5,11,12,35,59,68,61,46,91,210,220,221,189,122,149,127,107,85,9],[4,2,3,0,0,5,11,15,62,44,51,41,41,75,170,147,168,140,101,138,105,104,76,9],[9,5,4,2,2,5,10,20,68,70,65,80,51,92,112,125,123,86,71,81,84,80,54,14],[4,5,1,4,4,6,16,22,62,78,110,81,65,114,100,104,107,60,48,62,55,60,49,20]]},"Nur Muhamad Arif":{"2024":[[26,13,3,11,10,17,27,75,87,86,95,92,91,82,76,67,52,50,55,46,57,43,36,4],[2,0,1,0,2,2,12,12,18,16,29,25,36,19,55,81,89,112,113,102,84,95,79,45],[21,8,3,3,4,7,14,32,58,58,65,77,64,68,61,38,67,109,101,81,80,61,80,36],[16,6,5,4,3,14,19,48,46,63,86,69,68,61,63,86,83,84,82,84,94,69,64,6],[8,3,4,1,0,3,5,6,3,13,21,24,29,32,55,60,76,128,127,107,110,99,79,21],[4,1,1,3,1,1,4,13,17,26,30,25,21,24,21,27,35,64,73,65,59,42,45,27],[19,8,4,2,4,8,17,28,28,45,60,65,55,40,25,13,16,31,27,26,28,20,31,36]],"2025":[[20,14,11,6,12,38,67,133,190,179,194,189,181,136,112,104,96,67,124,80,81,72,53,12],[4,4,1,2,4,5,10,22,19,38,42,42,63,36,52,56,58,204,186,184,156,132,112,29],[8,19,5,5,7,19,29,59,81,86,103,124,118,84,30,44,57,110,108,92,69,77,78,18],[18,4,2,1,3,13,16,32,61,69,56,58,56,68,102,123,115,144,125,104,110,105,67,16],[3,0,1,1,1,1,4,8,16,34,24,26,28,32,8,16,35,88,88,85,92,65,58,19],[11,8,8,5,4,14,25,32,48,46,49,63,86,30,3,2,0,4,13,13,9,22,12,33],[23,10,4,5,6,21,37,38,51,58,75,69,102,59,1,8,3,20,16,16,15,19,16,46]],"2026":[[13,13,1,7,4,21,46,77,132,157,155,158,137,122,42,69,69,62,55,54,45,38,35,6],[4,3,1,1,2,10,7,27,38,39,35,36,33,18,5,16,36,95,71,63,85,57,67,33],[5,6,12,3,6,14,29,62,106,102,109,92,129,82,14,18,23,69,49,41,39,40,35,13],[15,6,5,2,4,12,35,56,68,67,58,46,131,41,25,41,47,63,56,36,46,36,29,2],[1,0,1,1,0,0,2,12,13,26,17,18,48,23,18,23,35,92,49,52,60,56,48,22],[16,9,4,3,7,8,29,43,77,102,120,103,108,105,13,5,11,23,12,18,15,18,20,27],[21,10,8,8,6,12,26,42,87,84,118,107,97,90,18,12,15,23,14,25,21,23,16,20]]},"Nurul Rizkiah":{"2024":[[21,18,15,6,7,23,42,84,121,143,135,132,105,93,36,40,41,40,46,47,45,28,51,53],[28,25,19,10,12,30,87,109,183,171,209,183,156,144,84,78,54,16,11,6,5,6,17,48],[36,15,5,6,6,15,32,51,91,111,110,115,94,102,98,88,76,44,41,34,31,26,18,12],[5,4,7,1,2,11,19,28,39,73,55,61,50,72,89,96,92,66,71,66,45,36,20,1],[3,1,2,1,0,4,3,7,14,19,19,31,28,31,61,49,42,53,48,29,21,18,17,21],[12,5,5,3,5,9,10,14,31,41,39,64,38,41,40,36,64,68,57,44,42,45,41,37],[14,16,8,12,5,16,26,54,54,58,63,69,69,84,61,42,53,53,41,50,38,36,40,39]],"2025":[[16,8,8,2,5,19,32,71,77,88,95,76,82,61,19,16,7,8,6,6,8,11,18,36],[32,8,7,15,7,28,62,81,136,187,158,132,122,112,105,118,72,20,4,0,2,5,13,16],[17,10,6,7,7,18,21,42,76,68,67,91,64,85,88,85,80,49,36,34,30,32,20,11],[6,3,2,0,5,4,13,24,41,36,29,49,61,57,147,91,78,58,44,46,59,34,28,3],[1,2,0,0,1,5,3,5,5,10,8,12,17,10,53,50,52,78,66,49,36,31,30,6],[10,6,4,1,2,5,16,25,40,38,38,32,43,40,54,38,40,33,44,45,29,29,35,15],[14,4,2,3,4,4,17,27,28,39,50,42,55,41,47,21,26,46,40,32,31,20,23,16]],"2026":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},"TapTalk.io Integration":{"2024":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"2025":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"2026":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]}},"monthly":{"2024-02":991,"2024-03":1339,"2024-04":2889,"2024-05":1889,"2024-06":1764,"2024-07":3434,"2024-08":2482,"2024-09":2384,"2024-10":2476,"2024-11":2475,"2024-12":2550,"2025-01":2507,"2025-02":2420,"2025-03":2393,"2025-04":3144,"2025-05":2884,"2025-06":3512,"2025-07":3105,"2025-08":2948,"2025-09":3235,"2025-10":2723,"2025-11":2877,"2025-12":3681,"2026-01":3680,"2026-02":3094,"2026-03":4435,"2026-04":3505,"2026-05":3369,"2026-06":3489,"2026-07":3647,"2026-08":3514,"2026-09":3879,"2026-10":4298,"2026-11":3767,"2026-12":1522}}</script>
 <script>
 /* ══════════════════════════════════════
-   LUAR JAM — tiket Taptalk di luar jam operasional
+   LUAR JAM KERJA — tiket Taptalk vs jam operasional CS
+   Aturan: 08:00–23:00 = di jam kerja (23:00:00 termasuk)
+           23:01–07:59 = di luar jam kerja
    ══════════════════════════════════════ */
-let OH=null, OH_SRC='embedded', ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null;
+let OH_ALL=null, OH_MONTH=null, OH_SRC='embedded', OH_MONTHS=[], ohMonth=null, ohMonthCache={};
+let ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null, ohMonthChart=null;
+
+const OH_EDGE_FALLBACK_DEF={"2024_0":2,"2024_1":4,"2024_2":3,"2024_3":2,"2024_4":2,"2024_5":1,"2024_6":3,"2025_0":4,"2025_1":3,"2025_2":5,"2025_3":4,"2025_4":3,"2025_5":6,"2026_0":3,"2026_2":6,"2026_3":1,"2026_5":3,"2026_6":2};
+let OH_EDGE=Object.assign({}, OH_EDGE_FALLBACK_DEF);
 const OH_DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const OH_DAYFULL=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
-function ohData(){ if(!OH) OH=JSON.parse(document.getElementById('OH_DATA').textContent); return OH; }
-/* Ambil agregat terbaru dari tabel Supabase cs_tiket_hourly (fallback: data embedded) */
-async function ohLoadRemote(){
-  try{
-    const base=SB_URL+'/rest/v1/cs_tiket_hourly?select=year,weekday,hour,agent,cases,frt_seconds,frt_count&order=year,weekday,hour,agent&limit=1000';
-    const rows=[];
-    for(let off=0; off<50000; off+=1000){
-      const res=await fetch(base+'&offset='+off,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
-      if(!res.ok) return false;
-      const page=await res.json();
-      if(!Array.isArray(page)) return false;
-      rows.push(...page);
-      if(page.length<1000) break;
-    }
-    if(!rows.length) return false;
-    const years=[...new Set(rows.map(r=>+r.year))].filter(y=>y>2000).sort();
-    if(!years.length) return false;
-    const grid={}, frt={}, agents={};
-    years.forEach(y=>{
-      grid[y]=Array.from({length:7},()=>Array(24).fill(0));
-      frt[y]=Array.from({length:7},()=>Array.from({length:24},()=>[0,0]));
-    });
-    rows.forEach(r=>{
-      const y=+r.year, wd=+r.weekday, hr=+r.hour, c=+r.cases||0;
-      if(!grid[y]||wd<0||wd>6||hr<0||hr>23) return;
-      grid[y][wd][hr]+=c;
-      frt[y][wd][hr][0]+=+r.frt_seconds||0;
-      frt[y][wd][hr][1]+=+r.frt_count||0;
-      const ag=r.agent||'(belum di-assign)';
-      agents[ag]=agents[ag]||{};
-      agents[ag][y]=agents[ag][y]||Array.from({length:7},()=>Array(24).fill(0));
-      agents[ag][y][wd][hr]+=c;
-    });
-    OH={meta:{years:years.map(String),source:'supabase'},grid,frt,agents};
-    OH_SRC='supabase';
-    return true;
-  }catch(e){ return false; }
-}
-function ohYears(){ return ohData().meta.years.map(String); }
+const OH_MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
 function ohFmt(n){ return (n||0).toLocaleString('id-ID'); }
 function ohPct(a,b){ return b? ((a/b)*100).toFixed(1).replace('.',',')+'%' : '—'; }
-function ohIn(wd,hr){ return ohState.days.indexOf(wd)>=0 && hr>=ohState.start && hr<ohState.end; }
+function ohEmbedded(){ return JSON.parse(document.getElementById('OH_DATA').textContent); }
 
-function ohLoadState(){
-  try{ const s=JSON.parse(localStorage.getItem('ohState_v2')||'null'); if(s&&typeof s.start==='number'&&Array.isArray(s.days)) ohState=s; }catch(e){}
+function ohBuild(rows){
+  const years=[...new Set(rows.map(r=>+r.year))].filter(y=>y>2000).sort();
+  const grid={}, frt={}, agents={};
+  years.forEach(y=>{
+    grid[y]=Array.from({length:7},()=>Array(24).fill(0));
+    frt[y]=Array.from({length:7},()=>Array.from({length:24},()=>[0,0]));
+  });
+  rows.forEach(r=>{
+    const y=+r.year, wd=+r.weekday, hr=+r.hour, c=+r.cases||0;
+    if(!grid[y]||wd<0||wd>6||hr<0||hr>23) return;
+    grid[y][wd][hr]+=c;
+    frt[y][wd][hr][0]+=+r.frt_seconds||0;
+    frt[y][wd][hr][1]+=+r.frt_count||0;
+    const ag=r.agent||'(belum di-assign)';
+    agents[ag]=agents[ag]||{};
+    agents[ag][y]=agents[ag][y]||Array.from({length:7},()=>Array(24).fill(0));
+    agents[ag][y][wd][hr]+=c;
+  });
+  return {meta:{years:years.map(String)},grid,frt,agents};
 }
-function ohSaveState(){ try{ localStorage.setItem('ohState_v2', JSON.stringify(ohState)); }catch(e){} }
+
+function ohData(){
+  if(ohMonth && OH_MONTH) return OH_MONTH;
+  if(OH_ALL) return OH_ALL;
+  OH_ALL=ohEmbedded(); return OH_ALL;
+}
+function ohYears(){ return ohData().meta.years; }
+
+function ohEdgeFor(wd){
+  if(ohMonth){
+    const k=ohMonth.y+'_'+wd; return +(OH_EDGE[k]||0);
+  }
+  let s=0; ohYears().forEach(y=>{ s += +(OH_EDGE[y+'_'+wd]||0); });
+  return s;
+}
+
+/* nIn = jumlah tiket yang masuk di jam kerja untuk sel (tahun, hari, jam) */
+function ohInCount(y, wd, hr, n, dayIn){
+  if(!dayIn) return 0;
+  if(hr >= ohState.start && hr < ohState.end) return n;          // 08..22 penuh
+  if(hr === ohState.end && ohState.end === 23){                   // batas 23:00 (menit 00 saja)
+    return Math.min(n, +(OH_EDGE[y+'_'+wd]||0));
+  }
+  return 0;
+}
 
 function ohTotals(){
-  const D=ohData(); let out=0,inw=0, un=0;
+  const D=ohData(); let out=0,inw=0;
   const byHour=Array(24).fill(0), byHourOut=Array(24).fill(0);
-  let fOutS=0,fOutN=0,fInS=0,fInN=0;
-  ohYears().forEach(y=>{
+  let fOutS=0,fOutN=0,fInS=0,fInN=0, un=0;
+  const years=ohYears();
+  years.forEach(y=>{
     const g=D.grid[y], f=D.frt[y];
+    if(!g) return;
     for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){
       const n=g[wd][hr]; if(!n) continue;
       byHour[hr]+=n;
-      if(ohIn(wd,hr)){ inw+=n; fInS+=f[wd][hr][0]; fInN+=f[wd][hr][1]; }
-      else { out+=n; byHourOut[hr]+=n; fOutS+=f[wd][hr][0]; fOutN+=f[wd][hr][1]; }
+      const fS=f[wd][hr][0], fN=f[wd][hr][1];
+      const dayIn=ohState.days.indexOf(wd)>=0;
+      const nIn=ohInCount(y,wd,hr,n,dayIn);
+      inw+=nIn; out+=n-nIn; byHourOut[hr]+=n-nIn;
+      if(n>0){
+        const ratio=nIn/n;
+        fInS+=fS*ratio; fInN+=fN*ratio;
+        fOutS+=fS*(1-ratio); fOutN+=fN*(1-ratio);
+        if(ratio<0.5) un+=n-nIn;
+      }
     }
   });
-  const ug=(D.agents['(belum di-assign)']||{});
-  ohYears().forEach(y=>{ const g=ug[y]; if(!g) return;
-    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){ if(g[wd]&&g[wd][hr]&&!ohIn(wd,hr)) un+=g[wd][hr]; } });
-  return {out,inw,total:out+inw,byHour,byHourOut,un,
+  // bot count (agent kosong) untuk tiket luar jam
+  const bg=(D.agents['(belum di-assign)']||{});
+  let botOut=0;
+  years.forEach(y=>{ const g=bg[y]; if(!g) return;
+    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){
+      const n=g[wd][hr]; if(!n) continue;
+      const nIn=ohInCount(y,wd,hr,n,ohState.days.indexOf(wd)>=0);
+      botOut+=n-nIn;
+    } });
+  return {out,inw,total:out+inw,byHour,byHourOut,un:botOut,
           frtOut: fOutN? fOutS/fOutN/60 : NaN, frtIn: fInN? fInS/fInN/60 : NaN};
 }
 
@@ -3510,57 +3547,95 @@ function ohAgentRows(){
   const D=ohData(); const rows=[];
   Object.entries(D.agents).forEach(([name,per])=>{
     let out=0,tot=0;
-    ohYears().forEach(y=>{ const g=per[y]||[]; for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){
-      const c=(g[wd]&&g[wd][hr])||0; if(!c) continue; tot+=c; if(!ohIn(wd,hr)) out+=c; } });
+    ohYears().forEach(y=>{ const g=per[y]||[];
+      for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){
+        const c=(g[wd]&&g[wd][hr])||0; if(!c) continue;
+        tot+=c;
+        const nIn=ohInCount(y,wd,hr,c,ohState.days.indexOf(wd)>=0);
+        out+=c-nIn;
+      } });
     rows.push({name,out,tot,share: tot? out/tot*100:0});
   });
   return rows.sort((a,b)=>b.out-a.out);
 }
 
+/* ── muat data dari Supabase ── */
+async function ohFetchAll(path, params){
+  const out=[]; 
+  for(let off=0; off<60000; off+=1000){
+    const url=SB_URL+'/rest/v1/'+path+(params?'&'+params:'')+'&limit=1000&offset='+off;
+    const res=await fetch(url,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    if(!res.ok) return null;
+    const page=await res.json();
+    if(!Array.isArray(page)) return null;
+    out.push(...page);
+    if(page.length<1000) break;
+  }
+  return out;
+}
+
+async function ohLoadRemote(){
+  try{
+    const rows=await ohFetchAll('cs_tiket_hourly','select=year,weekday,hour,agent,cases,frt_seconds,frt_count&order=year,weekday,hour,agent');
+    if(!rows || !rows.length) return false;
+    OH_ALL=ohBuild(rows); OH_SRC='supabase';
+    try{
+      const e=await ohFetchAll('cs_tiket_edge','select=year,weekday,at_2300');
+      if(e && e.length){ OH_EDGE={}; e.forEach(r=>{ OH_EDGE[r.year+'_'+r.weekday]=+r.at_2300||0; }); }
+    }catch(err){}
+    try{
+      const mt=await ohFetchAll('cs_tiket_month_totals','select=year,month,cases&order=year,month');
+      if(mt && mt.length) OH_MONTHS=mt.map(r=>({y:+r.year,m:+r.month,cases:+r.cases||0}));
+    }catch(err){}
+    return true;
+  }catch(e){ return false; }
+}
+
+async function ohLoadMonth(y,m){
+  const key=y+'-'+m;
+  if(ohMonthCache[key]){ OH_MONTH=ohMonthCache[key]; return true; }
+  const rows=await ohFetchAll('cs_tiket_monthly','select=year,month,weekday,hour,agent,cases,frt_seconds,frt_count&year=eq.'+y+'&month=eq.'+m);
+  if(!rows) return false;
+  OH_MONTH=ohBuild(rows); OH_MONTH.meta.years=[String(y)];
+  ohMonthCache[key]=OH_MONTH;
+  return true;
+}
+
+/* ── render ── */
 function renderOH(){
   const D=ohData(), t=ohTotals();
-  const badge=document.getElementById('oh-scope-badge');
-  if(badge){
-    const ds=ohState.days.slice().sort((a,b)=>a-b);
-    let dl = ds.length ? OH_DAYS[ds[0]]+'–'+OH_DAYS[ds[ds.length-1]] : '—';
-    if(ds.length===0) dl='Tidak ada hari';
-    else {
-      const contiguous = ds.every((v,i)=> i===0 || v===ds[i-1]+1);
-      if(!contiguous) dl = ds.map(d=>OH_DAYS[d]).join(', ');
-    }
-    badge.textContent = dl + ' · ' + String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
-  }
 
   const hint=document.getElementById('oh-hint');
   if(hint){
-    const yrs=ohYears();
-    const span = yrs.length ? yrs[0]+'–'+yrs[yrs.length-1] : '—';
-    const jam = String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
-    const hari = ohState.days.length===7 ? 'setiap hari' : (ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—');
-    hint.innerHTML = 'Acuan data: <b>seluruh tiket Taptalk '+span+'</b> ('+ohFmt(t.total)+' tiket, termasuk bot/spam) — <b>tanpa filter tanggal</b>, tidak ikut filter di halaman Tiket. '
-      + 'Jam kerja: <b>'+jam+'</b>, '+hari+' → tiket di luar itu dihitung <b style="color:var(--red)">luar jam kerja</b>.';
+    const jam=String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
+    const hari=ohState.days.length===7?'setiap hari':(ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—');
+    const per = ohMonth ? (OH_MON[ohMonth.m-1]+' '+ohMonth.y) : 'semua periode ('+ohYears()[0]+'–'+ohYears()[ohYears().length-1]+')';
+    hint.innerHTML = 'Aturan: tiket masuk <b>'+jam+'</b> dihitung <b style="color:var(--green)">jam kerja</b>; '
+      + 'di luar itu (termasuk <b>23:01–07:59</b>) dihitung <b style="color:var(--red)">luar jam kerja</b>. '
+      + 'Periode: <b>'+per+'</b> · hari kerja: <b>'+hari+'</b>.';
   }
+  const badge=document.getElementById('oh-scope-badge');
+  if(badge) badge.textContent = (ohMonth? OH_MON[ohMonth.m-1]+' '+ohMonth.y : 'Semua periode') + ' · ' + String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
 
   // KPI
   const kpi=(icon,c,ci,label,val,sub)=>`<div class="kpi" style="--kc:var(--${c});--ki:var(--${ci})"><div class="kpi-accent"></div><div class="kpi-icon">${icon}</div><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>`;
   const kp=document.getElementById('oh-kpis');
   if(kp) kp.innerHTML =
-    kpi('🌙','red','red-l','Tiket Luar Jam', ohFmt(t.out), ohPct(t.out,t.total)+' dari '+ohFmt(t.total)+' tiket') +
+    kpi('🌙','red','red-l','Tiket Luar Jam Kerja', ohFmt(t.out), ohPct(t.out,t.total)+' dari '+ohFmt(t.total)+' tiket') +
     kpi('📋','blue','blue-l','Total Tiket Masuk', ohFmt(t.total), 'Taptalk · termasuk bot/spam/junk') +
     kpi('⏱','amber','amber-l','Respons Luar Jam', isNaN(t.frtOut)?'—':t.frtOut.toFixed(1).replace('.',',')+' mnt',
-        isNaN(t.frtIn)?'—':'vs '+t.frtIn.toFixed(1).replace('.',',')+' mnt di dalam jam'+(isNaN(t.frtOut/t.frtIn)?'':' · '+(t.frtOut/t.frtIn).toFixed(1).replace('.',',')+'× lebih lama')) +
+        isNaN(t.frtIn)?'—':'vs '+t.frtIn.toFixed(1).replace('.',',')+' mnt di jam kerja'+(isNaN(t.frtOut/t.frtIn)?'':' · '+(t.frtOut/t.frtIn).toFixed(1).replace('.',',')+'× lebih lama')) +
     kpi('🤖','violet','violet-l','Ditangani Bot', ohFmt(t.un), 'chatbot auto-resolve · kebanyakan spam/misroute');
 
-  // Perbandingan jam kerja vs luar jam
+  // perbandingan
   const cp=document.getElementById('oh-compare');
   if(cp){
-    const inPct = t.total? t.inw/t.total*100 : 0, outPct = t.total? t.out/t.total*100 : 0;
+    const inPct=t.total? t.inw/t.total*100:0, outPct=t.total? t.out/t.total*100:0;
     const box=(label,pct,count,fg,bg)=>`<div style="background:${bg};border-radius:14px;padding:15px 18px">
         <div style="font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:${fg}">${label}</div>
         <div style="font-size:31px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:5px;color:${fg}">${pct.toFixed(1).replace('.',',')}%</div>
-        <div style="font-size:12px;font-weight:600;color:${fg};opacity:.8;margin-top:2px">${ohFmt(count)} tiket</div>
-      </div>`;
-    cp.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="font-size:12px;font-weight:600;color:${fg};opacity:.8;margin-top:2px">${ohFmt(count)} tiket</div></div>`;
+    cp.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         ${box('Tiket masuk di jam kerja', inPct, t.inw, 'var(--green)', 'var(--green-l)')}
         ${box('Tiket masuk di luar jam kerja', outPct, t.out, 'var(--red)', 'var(--red-l)')}
       </div>
@@ -3568,55 +3643,68 @@ function renderOH(){
         <div style="width:${inPct.toFixed(2)}%;background:var(--green)"></div>
         <div style="width:${outPct.toFixed(2)}%;background:var(--red)"></div>
       </div>
-      <div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Dihitung dari ${ohFmt(t.total)} tiket pada periode data. Jam kerja mengikuti pengaturan di atas.</div>`;
+      <div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.5">Dihitung dari ${ohFmt(t.total)} tiket${ohMonth? ' pada '+OH_MON[ohMonth.m-1]+' '+ohMonth.y : ' seluruh periode'}.</div>`;
   }
 
-  // Chart
+  // chart jam
   const cv=document.getElementById('oh-chart');
   if(cv && typeof Chart!=='undefined'){
-    const colors = t.byHour.map((_,hr)=> (hr<ohState.start||hr>=ohState.end) ? '#dc2626' : '#cbd5e1');
-    const cfg={type:'bar',data:{labels:Array.from({length:24},(_,h)=>String(h).padStart(2,'0')),
-      datasets:[{data:t.byHour,backgroundColor:colors,borderRadius:3,barPercentage:.86,categoryPercentage:.9}]},
+    const colors=t.byHour.map((_,hr)=>{
+      const boundaryIn = (hr>=ohState.start && hr<=ohState.end-1);
+      return boundaryIn ? '#cbd5e1' : '#dc2626';
+    });
+    if(ohChartInst) ohChartInst.destroy();
+    ohChartInst=new Chart(cv.getContext('2d'),{type:'bar',
+      data:{labels:Array.from({length:24},(_,h)=>String(h).padStart(2,'0')),
+        datasets:[{data:t.byHour,backgroundColor:colors,borderRadius:3,barPercentage:.86,categoryPercentage:.9}]},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
         tooltip:{callbacks:{title:i=>'Jam '+i[0].label+':00',label:c=>ohFmt(c.raw)+' tiket (luar jam: '+ohFmt(t.byHourOut[c.dataIndex])+')'}}},
         scales:{y:{beginAtZero:true,grid:{color:'#eef1f6'},ticks:{font:{size:9.5},callback:v=>v>=1000?Math.round(v/100)/10+'k':v}},
-                x:{grid:{display:false},ticks:{font:{size:9},maxRotation:0,autoSkip:true,autoSkipPadding:12}}}}};
-    if(ohChartInst){ ohChartInst.destroy(); }
-    ohChartInst=new Chart(cv.getContext('2d'),cfg);
+                x:{grid:{display:false},ticks:{font:{size:9},maxRotation:0,autoSkip:true,autoSkipPadding:12}}}}});
   }
 
-  // Split
-  let weekend=0,before=0,after=0;
-  ohYears().forEach(y=>{ const g=D.grid[y];
-    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){ const n=g[wd][hr]; if(!n||ohIn(wd,hr)) continue;
-      if(ohState.days.indexOf(wd)<0) weekend+=n; else if(hr<ohState.start) before+=n; else if(hr>=ohState.end) after+=n; } });
-  const rows=[{l:'Di luar hari kerja',v:weekend,c:'var(--red)'},{l:'Sebelum jam mulai',v:before,c:'var(--amber)'},{l:'Setelah jam selesai',v:after,c:'var(--violet)'}];
+  // penyebab
+  let before=0,after=0,offday=0;
+  ohYears().forEach(y=>{ const g=D.grid[y]; if(!g) return;
+    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){
+      const n=g[wd][hr]; if(!n) continue;
+      const dayIn=ohState.days.indexOf(wd)>=0;
+      const nIn=ohInCount(y,wd,hr,n,dayIn);
+      const nOut=n-nIn; if(!nOut) continue;
+      if(!dayIn) offday+=nOut; else if(hr<ohState.start) before+=nOut; else after+=nOut;
+    } });
+  const rows=[{l:'Di luar hari kerja',v:offday,c:'var(--red)'},{l:'Sebelum jam mulai (00:00–07:59)',v:before,c:'var(--amber)'},{l:'Setelah jam selesai (23:01–23:59)',v:after,c:'var(--violet)'}];
   const mx=Math.max(...rows.map(r=>r.v),1);
   const sp=document.getElementById('oh-split');
-  if(sp) sp.innerHTML = rows.map(r=>`<div class="oh-row"><span class="nm">${r.l}</span>
-     <div class="oh-track"><div class="oh-fill" style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c}"></div></div>
-     <span class="vl">${ohFmt(r.v)} <span style="color:var(--t3);font-weight:600">(${ohPct(r.v,t.out)})</span></span></div>`).join('')
-     + `<div style="font-size:11px;color:var(--t3);margin-top:6px;line-height:1.5">Persentase dihitung dari ${ohFmt(t.out)} tiket luar jam.</div>`;
+  if(sp) sp.innerHTML=rows.map(r=>`<div class="oh-row"><span class="nm">${r.l}</span>
+      <div class="oh-track"><div class="oh-fill" style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c}"></div></div>
+      <span class="vl">${ohFmt(r.v)} <span style="color:var(--t3);font-weight:600">(${ohPct(r.v,t.out)})</span></span></div>`).join('')
+    + `<div style="font-size:11px;color:var(--t3);margin-top:6px;line-height:1.5">Persentase dari ${ohFmt(t.out)} tiket luar jam kerja.</div>`;
 
-  // Heat
-  const all=[]; ohYears().forEach(y=>all.push(...D.grid[y].flat()));
-  const hmax=Math.max(...all,1);
+  // heatmap: <100 hijau, >=100 merah
+  const agg=Array.from({length:7},()=>Array(24).fill(0));
+  ohYears().forEach(y=>{ const g=D.grid[y]; if(!g) return;
+    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++) agg[wd][hr]+=g[wd][hr]; });
+  const hmax=Math.max(...agg.flat(),1);
   let head='<tr><th></th>'+Array.from({length:24},(_,h)=>`<th>${h%2===0?String(h).padStart(2,'0'):''}</th>`).join('')+'</tr>';
   let body='';
   for(let wd=0;wd<7;wd++){
     let cells='';
     for(let hr=0;hr<24;hr++){
-      let v=0; ohYears().forEach(y=>v+=D.grid[y][wd][hr]);
-      const a=v? 0.10+0.90*Math.pow(v/hmax,.6):0;
-      const txt=v?(v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v):'';
-      cells+=`<td style="background:${v?('rgba(220,38,38,'+a.toFixed(2)+')'):'transparent'};color:${a>.55?'#fff':'#7f1d1d'}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00 — ${ohFmt(v)} tiket">${txt}</td>`;
+      const v=agg[wd][hr];
+      let bg='transparent', fg='var(--t3)';
+      if(v>0){
+        if(v<100){ const a=0.18+0.5*(v/100); bg=`rgba(22,163,74,${a.toFixed(2)})`; fg=v>=45?'#fff':'#14532d'; }
+        else { const a=0.28+0.62*Math.pow(Math.min(v,hmax)/hmax,0.7); bg=`rgba(220,38,38,${a.toFixed(2)})`; fg='#fff'; }
+      }
+      cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00 — ${ohFmt(v)} tiket">${v?(v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v):''}</td>`;
     }
     body+=`<tr><td class="dl">${OH_DAYS[wd]}</td>${cells}</tr>`;
   }
   const hEl=document.getElementById('oh-heat');
   if(hEl) hEl.innerHTML=`<table class="oh-heat">${head}${body}</table>`;
 
-  // Agents
+  // agen
   const agAll=ohAgentRows();
   const botRow=agAll.find(r=>r.name==='(belum di-assign)');
   const ag=agAll.filter(r=>r.name!=='(belum di-assign)').slice(0,8);
@@ -3626,29 +3714,69 @@ function renderOH(){
       <td class="r"><span class="oh-badge" style="background:${r.share>=40?'var(--red-l)':'var(--green-l)'};color:${r.share>=40?'var(--red)':'var(--green)'}">${r.share.toFixed(1).replace('.',',')}%</span></td></tr>`).join('')+
     `</tbody></table>${botRow?`<div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.5">🤖 Selain itu ada <b>${ohFmt(botRow.out)}</b> tiket luar jam yang dijawab <b>Chatbot Auto Resolve</b> (tanpa agen) — tidak dimasukkan ke tabel agen.</div>`:''}`;
 
-  // Years
+  // per tahun (hanya kalau semua periode)
   const yEl=document.getElementById('oh-years');
-  if(yEl) yEl.innerHTML = ohYears().map(y=>{
-    let tot=0,out=0; const g=D.grid[y];
-    for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){ const n=g[wd][hr]; tot+=n; if(!ohIn(wd,hr)) out+=n; }
-    const sh=tot? out/tot*100:0;
-    return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
-      <span style="font-size:12.5px;font-weight:800;color:var(--t1)">${y}</span>
-      <span style="font-size:11.8px;font-weight:700">${ohFmt(out)} <span style="color:var(--t3);font-weight:600">tiket · ${sh.toFixed(1).replace('.',',')}%</span></span></div>
-      <div class="oh-track" style="height:9px"><div class="oh-fill" style="width:${sh.toFixed(1)}%;background:var(--red)"></div></div>
-      <div style="font-size:10.5px;color:var(--t3);margin-top:4px">dari ${ohFmt(tot)} tiket</div></div>`;
-  }).join('');
+  if(yEl){
+    if(ohMonth){ yEl.innerHTML=`<div style="font-size:12px;color:var(--t2);line-height:1.6">Sedang melihat <b>${OH_MON[ohMonth.m-1]} ${ohMonth.y}</b>. Pilih <b>Semua periode</b> untuk lihat tren tahunan.</div>`; }
+    else yEl.innerHTML=ohYears().map(y=>{
+      let tot=0,out=0; const g=D.grid[y];
+      for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){ const n=g[wd][hr]; tot+=n;
+        const nIn=ohInCount(y,wd,hr,n,ohState.days.indexOf(wd)>=0);
+        out+=n-nIn; }
+      const sh=tot? out/tot*100:0;
+      return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
+        <span style="font-size:12.5px;font-weight:800;color:var(--t1)">${y}</span>
+        <span style="font-size:11.8px;font-weight:700">${ohFmt(out)} <span style="color:var(--t3);font-weight:600">tiket · ${sh.toFixed(1).replace('.',',')}%</span></span></div>
+        <div class="oh-track" style="height:9px"><div class="oh-fill" style="width:${sh.toFixed(1)}%;background:var(--red)"></div></div>
+        <div style="font-size:10.5px;color:var(--t3);margin-top:4px">dari ${ohFmt(tot)} tiket</div></div>`;
+    }).join('');
+  }
+
+  // grafik bulanan
+  const mc=document.getElementById('oh-month-chart');
+  if(mc && typeof Chart!=='undefined'){
+    if(OH_MONTHS.length){
+      const labels=OH_MONTHS.map(m=>OH_MON[m.m-1]+" '"+String(m.y).slice(2));
+      const vals=OH_MONTHS.map(m=>m.cases);
+      const cols=OH_MONTHS.map(m=>(ohMonth && ohMonth.y===m.y && ohMonth.m===m.m)?'#dc2626':'#bfdbfe');
+      if(ohMonthChart) ohMonthChart.destroy();
+      ohMonthChart=new Chart(mc.getContext('2d'),{type:'bar',
+        data:{labels,datasets:[{data:vals,backgroundColor:cols,borderRadius:3,barPercentage:.8}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c=>ohFmt(c.raw)+' tiket'}}},
+          onClick:(evt,els)=>{ if(!els.length) return; const m=OH_MONTHS[els[0].index]; ohPickMonth(m.y,m.m); },
+          scales:{y:{beginAtZero:true,grid:{color:'#eef1f6'},ticks:{font:{size:9}}},
+                  x:{grid:{display:false},ticks:{font:{size:8.5},maxRotation:60,minRotation:0}}}}});
+    } else {
+      mc.parentElement.innerHTML='<div style="font-size:11.5px;color:var(--t3);padding:8px 0">Grafik bulanan belum tersedia — jalankan SQL tahap 2 dulu.</div>';
+    }
+  }
 
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
   const nt=document.getElementById('oh-note');
-  if(nt) nt.innerHTML = '📌 <b>Sumber data:</b> ' + (OH_SRC==='supabase'
-      ? 'tabel Supabase <b>cs_tiket_hourly</b> (agregat dari export Taptalk) — otomatis terbarui.'
-      : 'snapshot export Taptalk 2024–2026 yang ditanam di dashboard (belum tersambung ke Supabase).')
-    + ' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.';
+  if(nt) nt.innerHTML='📌 <b>Sumber data:</b> '+(OH_SRC==='supabase'
+      ? 'Supabase <b>cs_tiket_hourly</b> / <b>cs_tiket_monthly</b> (agregat export Taptalk) — otomatis terbarui.'
+      : 'snapshot export Taptalk yang ditanam di dashboard.')
+    +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.';
+}
+
+function ohPickMonth(y,m){
+  ohMonth={y,m};
+  const sel=document.getElementById('oh-month');
+  if(sel) sel.value=y+'-'+String(m).padStart(2,'0');
+  ohLoadMonth(y,m).then(ok=>{ if(ok) renderOH(); });
+}
+
+function ohFillMonthSelect(){
+  const sel=document.getElementById('oh-month'); if(!sel) return;
+  if(!OH_MONTHS.length){ sel.innerHTML='<option value="">Semua periode</option>'; sel.disabled=true; return; }
+  sel.disabled=false;
+  sel.innerHTML='<option value="">Semua periode</option>'+OH_MONTHS.map(m=>`<option value="${m.y}-${String(m.m).padStart(2,'0')}">${OH_MON[m.m-1]} ${m.y}</option>`).join('');
+  sel.value = ohMonth? ohMonth.y+'-'+String(ohMonth.m).padStart(2,'0') : '';
 }
 
 function ohInitControls(){
-  ohLoadState();
+  try{ const st=JSON.parse(localStorage.getItem('ohState_v2')||'null'); if(st&&typeof st.start==='number'&&Array.isArray(st.days)) ohState=st; }catch(e){}
   const sh=document.getElementById('oh-start'), eh=document.getElementById('oh-end');
   if(!sh||!eh) return;
   for(let h=0;h<24;h++){
@@ -3660,20 +3788,35 @@ function ohInitControls(){
   dEl.innerHTML=OH_DAYS.map((d,i)=>`<div class="oh-day ${ohState.days.indexOf(i)>=0?'on':''}" data-d="${i}">${d}</div>`).join('');
   dEl.addEventListener('click',e=>{ const el=e.target.closest('.oh-day'); if(!el) return; const i=+el.dataset.d;
     if(ohState.days.indexOf(i)>=0) ohState.days=ohState.days.filter(x=>x!==i); else ohState.days.push(i);
-    ohState.days.sort((a,b)=>a-b); el.classList.toggle('on'); ohSaveState(); renderOH(); });
-  sh.addEventListener('change',()=>{ ohState.start=+sh.value; if(ohState.end<=ohState.start){ ohState.end=Math.min(24,ohState.start+1); eh.value=ohState.end; } ohSaveState(); renderOH(); });
-  eh.addEventListener('change',()=>{ ohState.end=+eh.value; if(ohState.end<=ohState.start){ ohState.start=Math.max(0,ohState.end-1); sh.value=ohState.start; } ohSaveState(); renderOH(); });
+    ohState.days.sort((a,b)=>a-b); el.classList.toggle('on');
+    try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){}
+    renderOH(); });
+  sh.addEventListener('change',()=>{ ohState.start=+sh.value; if(ohState.end<=ohState.start){ohState.end=Math.min(24,ohState.start+1);eh.value=ohState.end;}
+    try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){} renderOH(); });
+  eh.addEventListener('change',()=>{ ohState.end=+eh.value; if(ohState.end<=ohState.start){ohState.start=Math.max(0,ohState.end-1);sh.value=ohState.start;}
+    try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){} renderOH(); });
   document.querySelectorAll('#page-luarjam .oh-pill').forEach(b=>b.addEventListener('click',()=>{
-    const pr=b.dataset.p.split(','); const dn=pr[2].split('-').map(Number);
+    const pr=b.dataset.p.split(','), dn=pr[2].split('-').map(Number);
     ohState.start=+pr[0]; ohState.end=+pr[1];
     ohState.days=Array.from({length:dn[1]-dn[0]+1},(_,i)=>dn[0]+i);
     sh.value=ohState.start; eh.value=ohState.end;
     document.querySelectorAll('#page-luarjam .oh-day').forEach(d=>d.classList.toggle('on',ohState.days.indexOf(+d.dataset.d)>=0));
-    ohSaveState(); renderOH();
+    try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){}
+    renderOH();
   }));
+  const sel=document.getElementById('oh-month');
+  if(sel) sel.addEventListener('change',()=>{
+    if(!sel.value){ ohMonth=null; OH_MONTH=null; renderOH(); return; }
+    const [y,m]=sel.value.split('-').map(Number);
+    ohPickMonth(y,m);
+  });
 }
+
 ohInitControls();
-ohLoadRemote().then(ok=>{ if(ok && curPage==='luarjam'){ renderOH(); } });
+(async ()=>{
+  const ok=await ohLoadRemote();
+  if(ok){ ohFillMonthSelect(); if(curPage==='luarjam') renderOH(); }
+})();
 </script>
 
 </body>
