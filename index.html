@@ -914,7 +914,7 @@ canvas{display:block;width:100%!important;}
     <div class="panel">
       <div class="panel-head">
         <div><div class="panel-title">Kapan Tiket Luar Jam Masuk</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:2px">dibagi menurut waktu masuknya — bukan penyebab masalah</div></div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">rentang luar jam kerja = 23:01–07:59 (dua sisi: malam &amp; pagi)</div></div>
       </div>
       <div id="oh-split"></div>
     </div>
@@ -3707,9 +3707,12 @@ function renderOH(){
       const nOut=n-nIn; if(!nOut) continue;
       if(!dayIn) offday+=nOut; else if(hr<ohState.start) before+=nOut; else after+=nOut;
     } });
+  const p2=n=>String(n).padStart(2,'0');
+  const lblMalam='Malam ('+p2(ohState.end)+':01–23:59)';
+  const lblPagi='Pagi (00:00–'+p2(Math.max(0,ohState.start-1))+':59)';
   const rows=[
-    {l:'Sebelum jam kerja (00:00–07:59)',v:before,c:'var(--amber)'},
-    {l:'Setelah jam kerja (23:01–23:59)',v:after,c:'var(--violet)'},
+    {l:lblMalam,v:after,c:'var(--violet)'},
+    {l:lblPagi,v:before,c:'var(--amber)'},
     {l:'Di luar hari kerja (Sabtu/Minggu)',v:offday,c:'var(--red)'}
   ].filter(r=>r.v>0);
   const sp=document.getElementById('oh-split');
@@ -3722,7 +3725,10 @@ function renderOH(){
       sp.innerHTML=rows.map(r=>`<div class="oh-row"><span class="nm">${r.l}</span>
           <div class="oh-track"><div class="oh-fill" style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c}"></div></div>
           <span class="vl">${ohFmt(r.v)} <span style="color:var(--t3);font-weight:600">(${ohPct(r.v,t.out)})</span></span></div>`).join('')
-        + `<div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.55">Paling banyak: <b style="color:var(--t1)">${top.l.toLowerCase()}</b> — ${ohPct(top.v,t.out)} dari tiket luar jam kerja.</div>`;
+        + `<div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.55">
+            Paling banyak: <b style="color:var(--t1)">${top.l.toLowerCase()}</b> — ${ohPct(top.v,t.out)} dari tiket luar jam kerja.<br>
+            Malam + pagi = satu rentang yang sama: <b style="color:var(--t1)">${p2(ohState.end)}:01–${p2(Math.max(0,ohState.start-1))}:59</b> (di luar jam operasional).
+          </div>`;
     }
   }
 
