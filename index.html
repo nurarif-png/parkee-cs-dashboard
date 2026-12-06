@@ -3700,18 +3700,31 @@ async function ohFetchAll(path, params){
   return out;
 }
 
+const OH_PLATFORM='taptalk';   // halaman Luar Jam saat ini = data Taptalk
+function ohTableCandidates(base){
+  const withPlat = 'cs_' + base + '_' + OH_PLATFORM;
+  return OH_PLATFORM==='taptalk' ? [withPlat, 'cs_'+base] : [withPlat];
+}
+async function ohFetchTable(base, params){
+  for(const t of ohTableCandidates(base)){
+    const rows = await ohFetchAll(t, params);
+    if(rows && rows.length) return rows;
+  }
+  return null;
+}
+
 async function ohLoadRemote(){
   try{
-    const rows=await ohFetchAll('cs_tiket_hourly','select=year,weekday,hour,agent,cases,frt_seconds,frt_count,updated_at&order=year,weekday,hour,agent');
+    const rows=await ohFetchTable('tiket_hourly','select=year,weekday,hour,agent,cases,frt_seconds,frt_count,updated_at&order=year,weekday,hour,agent');
     if(!rows || !rows.length) return false;
     OH_ALL=ohBuild(rows); OH_SRC='supabase';
     try{ const ts=rows.map(r=>r.updated_at).filter(Boolean).sort(); if(ts.length) OH_UPDATED=ts[ts.length-1]; }catch(e){}
     try{
-      const e=await ohFetchAll('cs_tiket_edge','select=year,weekday,at_2300');
+      const e=await ohFetchTable('tiket_edge','select=year,weekday,at_2300');
       if(e && e.length){ OH_EDGE={}; e.forEach(r=>{ OH_EDGE[r.year+'_'+r.weekday]=+r.at_2300||0; }); }
     }catch(err){}
     try{
-      const mt=await ohFetchAll('cs_tiket_month_totals','select=year,month,cases&order=year,month');
+      const mt=await ohFetchTable('tiket_month_totals','select=year,month,cases&order=year,month');
       if(mt && mt.length) OH_MONTHS=mt.map(r=>({y:+r.year,m:+r.month,cases:+r.cases||0}));
     }catch(err){}
     return true;
@@ -3722,7 +3735,7 @@ async function ohLoadMonth(m,y){
   const key=(y||'all')+'-'+m;
   if(ohMonthCache[key]){ OH_MONTH=ohMonthCache[key]; return true; }
   const params='select=year,month,weekday,hour,agent,cases,frt_seconds,frt_count&month=eq.'+m+(y?'&year=eq.'+y:'');
-  const rows=await ohFetchAll('cs_tiket_monthly',params);
+  const rows=await ohFetchTable('tiket_monthly',params);
   if(!rows || !rows.length) return false;
   OH_MONTH=ohBuild(rows); OH_MONTH.meta.years=[...new Set(rows.map(r=>String(r.year)))].sort();
   ohMonthCache[key]=OH_MONTH;
@@ -3930,7 +3943,7 @@ function renderOH(){
 
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
   const nt=document.getElementById('oh-note');
-  if(nt) nt.innerHTML='📌 <b>Sumber data:</b> '+(OH_SRC==='supabase'
+  if(nt) nt.innerHTML='📌 <b>Sumber data:</b> Taptalk · '+(OH_SRC==='supabase'
       ? 'Supabase <b>cs_tiket_hourly</b> / <b>cs_tiket_monthly</b> (agregat export Taptalk) — otomatis terbarui.'
       : 'snapshot export Taptalk yang ditanam di dashboard.')
     +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.'
