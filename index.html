@@ -505,13 +505,17 @@ canvas{display:block;width:100%!important;}
 #page-luarjam table.oh-t td{padding:9px 8px;border-bottom:1px solid #f1f5f9;color:var(--t1)}
 #page-luarjam table.oh-t tr:last-child td{border-bottom:0}
 #page-luarjam .r{text-align:right}
-#page-luarjam .oh-heat{width:100%;border-collapse:separate;border-spacing:3px}
+#page-luarjam .oh-heat{width:calc(100% - 4px);border-collapse:separate;border-spacing:2px;table-layout:fixed;min-width:700px}
 #page-luarjam .oh-heat th{font-size:9px;font-weight:700;color:var(--t3);text-align:center;padding:0;border:0}
 #page-luarjam .oh-heat td{height:26px;border-radius:5px;text-align:center;font-size:9.5px;font-weight:700;color:#fff}
 #page-luarjam .oh-heat td.dl{background:transparent;color:var(--t2);text-align:left;width:34px;font-size:10px}
 #page-luarjam .oh-legend{display:flex;gap:12px;font-size:11px;color:var(--t2);align-items:center}
 #page-luarjam .oh-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
 #page-luarjam .oh-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+#page-luarjam .oh-heat th.corner{font-size:8.5px;text-align:left;color:var(--t3);width:52px;line-height:1.2}
+#page-luarjam .oh-heat th.tot{font-size:8.5px;color:var(--t3);width:44px}
+#page-luarjam .oh-heat td.tot{background:var(--bg);color:var(--t1);font-weight:800;font-size:10px;border-radius:5px}
+#page-luarjam .oh-heat td.grand{background:var(--bg2)}
 </style>
 </head>
 <body>
@@ -914,8 +918,16 @@ canvas{display:block;width:100%!important;}
 
   <div class="sl">Pola Hari &amp; Jam</div>
   <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head"><div class="panel-title">Peta Kepadatan Tiket</div>
-      <div class="oh-legend"><span><i style="background:#86efac"></i>di bawah 100 tiket</span><span><i style="background:#dc2626"></i>100 tiket ke atas</span></div>
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Peta Kepadatan Tiket per Hari &amp; Jam</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">1 kotak = 1 hari × 1 jam. Angka di dalam kotak = jumlah tiket yang masuk di jam itu.</div>
+      </div>
+      <div class="oh-legend">
+        <span><i style="background:#e8edf2"></i>kosong</span>
+        <span><i style="background:#86efac"></i>di bawah 100</span>
+        <span><i style="background:#dc2626"></i>100 ke atas</span>
+      </div>
     </div>
     <div id="oh-heat" style="overflow-x:auto"></div>
   </div>
@@ -3681,28 +3693,49 @@ function renderOH(){
       <span class="vl">${ohFmt(r.v)} <span style="color:var(--t3);font-weight:600">(${ohPct(r.v,t.out)})</span></span></div>`).join('')
     + `<div style="font-size:11px;color:var(--t3);margin-top:6px;line-height:1.5">Persentase dari ${ohFmt(t.out)} tiket luar jam kerja.</div>`;
 
-  // heatmap: <100 hijau, >=100 merah
+  // heatmap: <100 hijau, >=100 merah, + total baris/kolom
   const agg=Array.from({length:7},()=>Array(24).fill(0));
   ohYears().forEach(y=>{ const g=D.grid[y]; if(!g) return;
     for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++) agg[wd][hr]+=g[wd][hr]; });
   const hmax=Math.max(...agg.flat(),1);
-  let head='<tr><th></th>'+Array.from({length:24},(_,h)=>`<th>${h%2===0?String(h).padStart(2,'0'):''}</th>`).join('')+'</tr>';
+  const rowTot=agg.map(r=>r.reduce((a,b)=>a+b,0));
+  const colTot=Array(24).fill(0);
+  agg.forEach(r=>r.forEach((v,i)=>colTot[i]+=v));
+  const grand=colTot.reduce((a,b)=>a+b,0);
+
+  let head='<tr><th class="corner">Hari \\ Jam</th>'+
+    Array.from({length:24},(_,h)=>`<th${h===ohState.start?' style="color:var(--green)"':''}>${h%2===0?String(h).padStart(2,'0'):''}</th>`).join('')+
+    '<th class="tot">Total</th></tr>';
   let body='';
   for(let wd=0;wd<7;wd++){
     let cells='';
     for(let hr=0;hr<24;hr++){
       const v=agg[wd][hr];
-      let bg='transparent', fg='var(--t3)';
+      let bg='#f8fafc', fg='#cbd5e1';
       if(v>0){
-        if(v<100){ const a=0.18+0.5*(v/100); bg=`rgba(22,163,74,${a.toFixed(2)})`; fg=v>=45?'#fff':'#14532d'; }
-        else { const a=0.28+0.62*Math.pow(Math.min(v,hmax)/hmax,0.7); bg=`rgba(220,38,38,${a.toFixed(2)})`; fg='#fff'; }
+        if(v<100){ const a=0.20+0.55*(v/100); bg=`rgba(22,163,74,${a.toFixed(2)})`; fg=v>=45?'#fff':'#14532d'; }
+        else { const a=0.30+0.65*Math.pow(Math.min(v,hmax)/hmax,0.7); bg=`rgba(220,38,38,${a.toFixed(2)})`; fg='#fff'; }
       }
-      cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00 — ${ohFmt(v)} tiket">${v?(v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v):''}</td>`;
+      const txt=v? (v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v) : '';
+      cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00–${String(hr).padStart(2,'0')}:59 — ${ohFmt(v)} tiket">${txt}</td>`;
     }
-    body+=`<tr><td class="dl">${OH_DAYS[wd]}</td>${cells}</tr>`;
+    body+=`<tr><td class="dl">${OH_DAYS[wd]}</td>${cells}<td class="tot">${ohFmt(rowTot[wd])}</td></tr>`;
   }
+  let foot='<tr><td class="dl">Total</td>';
+  for(let hr=0;hr<24;hr++) foot+=`<td class="tot">${colTot[hr]?(colTot[hr]>=1000?(Math.round(colTot[hr]/100)/10).toString().replace('.',',')+'k':colTot[hr]):''}</td>`;
+  foot+=`<td class="tot grand">${ohFmt(grand)}</td></tr>`;
+
   const hEl=document.getElementById('oh-heat');
-  if(hEl) hEl.innerHTML=`<table class="oh-heat">${head}${body}</table>`;
+  if(hEl){
+    let busyHr=0; for(let hr=1;hr<24;hr++) if(colTot[hr]>colTot[busyHr]) busyHr=hr;
+    const busiestWD=rowTot.indexOf(Math.max(...rowTot));
+    hEl.innerHTML=`<table class="oh-heat">${head}${body}${foot}</table>
+      <div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6">
+        Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket.
+        Jam tersibuk: <b>${String(busyHr).padStart(2,'0')}:00</b> (${ohFmt(colTot[busyHr])} tiket). Hari tersibuk: <b>${OH_DAYFULL[busiestWD]}</b> (${ohFmt(rowTot[busiestWD])} tiket).
+        Kotak hijau = di bawah 100 tiket, merah = 100 ke atas (makin gelap makin ramai).
+      </div>`;
+  }
 
   // agen
   const agAll=ohAgentRows();
