@@ -490,6 +490,8 @@ canvas{display:block;width:100%!important;}
 #page-luarjam .oh-presets{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
 #page-luarjam .oh-pill{cursor:pointer;font-size:11px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--t2)}
 #page-luarjam .oh-pill:hover{border-color:var(--blue);color:var(--blue)}
+#page-luarjam .oh-presets-wrap{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
+#page-luarjam .oh-plabel{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
 #page-luarjam .oh-hint{font-size:11.5px;color:var(--t2);margin-top:12px;line-height:1.55;border-top:1px dashed var(--border);padding-top:10px}
 #page-luarjam .oh-hint b{color:var(--t1)}
 #page-luarjam .oh-note{font-size:11px;color:var(--t3);line-height:1.55;margin:-4px 0 18px 2px}
@@ -635,20 +637,11 @@ canvas{display:block;width:100%!important;}
     </button>
     <div class="nav-section-label">Tools</div>
     <button class="nav-item" onclick="showPage('luarjam',this)" id="nav-luarjam">
-      <span class="nav-icon">🕒</span> Luar Jam
+      <span class="nav-icon">🕒</span> Luar Jam Kerja
       <span class="nav-ct" id="nc-luarjam">–</span>
-    </button>
-    <button class="nav-item" onclick="openUpload()">
-      <span class="nav-icon">⬆</span> Upload CSV
     </button>
     <button class="nav-item" onclick="openExport()" id="btn-export">
       <span class="nav-icon">📥</span> Export CSV
-    </button>
-    <button class="nav-item" onclick="downloadTemplate('tiket')">
-      <span class="nav-icon">⬇</span> Template Tiket
-    </button>
-    <button class="nav-item" onclick="downloadTemplate('komplain')">
-      <span class="nav-icon">⬇</span> Template Komplain
     </button>
     <button class="nav-item hidden-admin" onclick="showPage('settings',this)" id="nav-settings" style="margin-top:8px;border-top:1px solid var(--border);padding-top:12px">
       <span class="nav-icon">⚙️</span> Pengaturan
@@ -855,18 +848,25 @@ canvas{display:block;width:100%!important;}
 <div class="page" id="page-luarjam">
   <div class="ph">
     <div>
-      <div class="ph-title">🕒 Tiket di Luar Jam Operasional</div>
-      <div class="ph-sub">Tiket Taptalk yang masuk di luar hari &amp; jam kerja CS. Atur jam kerja di bawah — semua angka langsung menyesuaikan.</div>
+      <div class="ph-title">🕒 Tiket Masuk: Dalam vs Luar Jam Kerja CS</div>
+      <div class="ph-sub">Membandingkan volume tiket Taptalk yang masuk saat jam kerja CS vs di luar jam kerja. Semua tiket dihitung, termasuk bot, spam, dan junk.</div>
     </div>
     <span class="badge badge-blue" id="oh-scope-badge">Setiap hari · 08:00–23:00</span>
   </div>
 
   <div class="panel" style="margin-bottom:16px">
+    <div class="panel-head" style="margin-bottom:10px">
+      <div class="panel-title">Pengaturan Jam Kerja CS</div>
+      <div style="font-size:11px;color:var(--t3)">angka di halaman ini dibagi berdasarkan pengaturan ini</div>
+    </div>
     <div class="oh-ctl">
       <div class="oh-f"><label>Jam mulai</label><select id="oh-start"></select></div>
       <div class="oh-f"><label>Jam selesai</label><select id="oh-end"></select></div>
-      <div class="oh-f"><label>Hari operasional</label><div class="oh-days" id="oh-days"></div></div>
-      <div class="oh-presets">
+      <div class="oh-f"><label>Hari kerja CS</label><div class="oh-days" id="oh-days"></div></div>
+    </div>
+    <div class="oh-presets-wrap">
+      <div class="oh-plabel">Skenario cepat</div>
+      <div class="oh-presets" style="margin-left:0">
         <button class="oh-pill" data-p="8,23,0-6">Setiap hari 08–23</button>
         <button class="oh-pill" data-p="8,17,0-6">Setiap hari 08–17</button>
         <button class="oh-pill" data-p="8,20,0-6">Setiap hari 08–20</button>
@@ -1303,7 +1303,7 @@ let curPage='tiket',charts={},uploadType='tiket',kPage=1;
 const K_PP=20;
 
 // ── NAV ──
-const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🕒 Luar Jam', settings:'⚙️ Pengaturan'};
+const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🕒 Luar Jam Kerja', settings:'⚙️ Pengaturan'};
 function toggleMobileSidebar(){
   document.getElementById('sidebar')?.classList.toggle('open');
   document.getElementById('sidebar-overlay')?.classList.toggle('open');
@@ -3442,11 +3442,17 @@ function ohData(){ if(!OH) OH=JSON.parse(document.getElementById('OH_DATA').text
 /* Ambil agregat terbaru dari tabel Supabase cs_tiket_hourly (fallback: data embedded) */
 async function ohLoadRemote(){
   try{
-    const url=SB_URL+'/rest/v1/cs_tiket_hourly?select=year,weekday,hour,agent,cases,frt_seconds,frt_count';
-    const res=await fetch(url,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
-    if(!res.ok) return false;
-    const rows=await res.json();
-    if(!Array.isArray(rows)||!rows.length) return false;
+    const base=SB_URL+'/rest/v1/cs_tiket_hourly?select=year,weekday,hour,agent,cases,frt_seconds,frt_count&order=year,weekday,hour,agent&limit=1000';
+    const rows=[];
+    for(let off=0; off<50000; off+=1000){
+      const res=await fetch(base+'&offset='+off,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+      if(!res.ok) return false;
+      const page=await res.json();
+      if(!Array.isArray(page)) return false;
+      rows.push(...page);
+      if(page.length<1000) break;
+    }
+    if(!rows.length) return false;
     const years=[...new Set(rows.map(r=>+r.year))].filter(y=>y>2000).sort();
     if(!years.length) return false;
     const grid={}, frt={}, agents={};
@@ -3526,8 +3532,14 @@ function renderOH(){
   }
 
   const hint=document.getElementById('oh-hint');
-  if(hint) hint.innerHTML = 'Jam operasional CS: <b>'+String(ohState.start).padStart(2,'0')+':00 – '+String(ohState.end).padStart(2,'0')+':00</b> · hari: <b>'+
-    (ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—')+'</b>. Tiket di luar itu dihitung <b style="color:var(--red)">di luar jam</b>.';
+  if(hint){
+    const yrs=ohYears();
+    const span = yrs.length ? yrs[0]+'–'+yrs[yrs.length-1] : '—';
+    const jam = String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
+    const hari = ohState.days.length===7 ? 'setiap hari' : (ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—');
+    hint.innerHTML = 'Acuan data: <b>seluruh tiket Taptalk '+span+'</b> ('+ohFmt(t.total)+' tiket, termasuk bot/spam) — <b>tanpa filter tanggal</b>, tidak ikut filter di halaman Tiket. '
+      + 'Jam kerja: <b>'+jam+'</b>, '+hari+' → tiket di luar itu dihitung <b style="color:var(--red)">luar jam kerja</b>.';
+  }
 
   // KPI
   const kpi=(icon,c,ci,label,val,sub)=>`<div class="kpi" style="--kc:var(--${c});--ki:var(--${ci})"><div class="kpi-accent"></div><div class="kpi-icon">${icon}</div><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>`;
@@ -3537,7 +3549,7 @@ function renderOH(){
     kpi('📋','blue','blue-l','Total Tiket Masuk', ohFmt(t.total), 'Taptalk · termasuk bot/spam/junk') +
     kpi('⏱','amber','amber-l','Respons Luar Jam', isNaN(t.frtOut)?'—':t.frtOut.toFixed(1).replace('.',',')+' mnt',
         isNaN(t.frtIn)?'—':'vs '+t.frtIn.toFixed(1).replace('.',',')+' mnt di dalam jam'+(isNaN(t.frtOut/t.frtIn)?'':' · '+(t.frtOut/t.frtIn).toFixed(1).replace('.',',')+'× lebih lama')) +
-    kpi('👤','violet','violet-l','Belum Di-assign', ohFmt(t.un), 'tiket luar jam tanpa agen');
+    kpi('🤖','violet','violet-l','Ditangani Bot', ohFmt(t.un), 'chatbot auto-resolve · kebanyakan spam/misroute');
 
   // Perbandingan jam kerja vs luar jam
   const cp=document.getElementById('oh-compare');
@@ -3605,12 +3617,14 @@ function renderOH(){
   if(hEl) hEl.innerHTML=`<table class="oh-heat">${head}${body}</table>`;
 
   // Agents
-  const ag=ohAgentRows().slice(0,8);
+  const agAll=ohAgentRows();
+  const botRow=agAll.find(r=>r.name==='(belum di-assign)');
+  const ag=agAll.filter(r=>r.name!=='(belum di-assign)').slice(0,8);
   const aEl=document.getElementById('oh-agents');
   if(aEl) aEl.innerHTML=`<table class="oh-t"><thead><tr><th>Agen</th><th class="r">Total</th><th class="r">Luar jam</th><th class="r">Porsi</th></tr></thead><tbody>`+
     ag.map(r=>`<tr><td style="font-weight:600">${r.name}</td><td class="r">${ohFmt(r.tot)}</td><td class="r" style="font-weight:700">${ohFmt(r.out)}</td>
       <td class="r"><span class="oh-badge" style="background:${r.share>=40?'var(--red-l)':'var(--green-l)'};color:${r.share>=40?'var(--red)':'var(--green)'}">${r.share.toFixed(1).replace('.',',')}%</span></td></tr>`).join('')+
-    `</tbody></table>`;
+    `</tbody></table>${botRow?`<div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.5">🤖 Selain itu ada <b>${ohFmt(botRow.out)}</b> tiket luar jam yang dijawab <b>Chatbot Auto Resolve</b> (tanpa agen) — tidak dimasukkan ke tabel agen.</div>`:''}`;
 
   // Years
   const yEl=document.getElementById('oh-years');
@@ -3630,7 +3644,7 @@ function renderOH(){
   if(nt) nt.innerHTML = '📌 <b>Sumber data:</b> ' + (OH_SRC==='supabase'
       ? 'tabel Supabase <b>cs_tiket_hourly</b> (agregat dari export Taptalk) — otomatis terbarui.'
       : 'snapshot export Taptalk 2024–2026 yang ditanam di dashboard (belum tersambung ke Supabase).')
-    + ' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB · angka tidak terpengaruh filter tanggal di halaman Tiket.';
+    + ' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.';
 }
 
 function ohInitControls(){
