@@ -3427,10 +3427,41 @@ function doExportCSV() {
 /* ══════════════════════════════════════
    LUAR JAM — tiket Taptalk di luar jam operasional
    ══════════════════════════════════════ */
-let OH=null, ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null;
+let OH=null, OH_SRC='embedded', ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null;
 const OH_DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const OH_DAYFULL=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 function ohData(){ if(!OH) OH=JSON.parse(document.getElementById('OH_DATA').textContent); return OH; }
+/* Ambil agregat terbaru dari tabel Supabase cs_tiket_hourly (fallback: data embedded) */
+async function ohLoadRemote(){
+  try{
+    const url=SB_URL+'/rest/v1/cs_tiket_hourly?select=year,weekday,hour,agent,cases,frt_seconds,frt_count';
+    const res=await fetch(url,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    if(!res.ok) return false;
+    const rows=await res.json();
+    if(!Array.isArray(rows)||!rows.length) return false;
+    const years=[...new Set(rows.map(r=>+r.year))].filter(y=>y>2000).sort();
+    if(!years.length) return false;
+    const grid={}, frt={}, agents={};
+    years.forEach(y=>{
+      grid[y]=Array.from({length:7},()=>Array(24).fill(0));
+      frt[y]=Array.from({length:7},()=>Array.from({length:24},()=>[0,0]));
+    });
+    rows.forEach(r=>{
+      const y=+r.year, wd=+r.weekday, hr=+r.hour, c=+r.cases||0;
+      if(!grid[y]||wd<0||wd>6||hr<0||hr>23) return;
+      grid[y][wd][hr]+=c;
+      frt[y][wd][hr][0]+=+r.frt_seconds||0;
+      frt[y][wd][hr][1]+=+r.frt_count||0;
+      const ag=r.agent||'(belum di-assign)';
+      agents[ag]=agents[ag]||{};
+      agents[ag][y]=agents[ag][y]||Array.from({length:7},()=>Array(24).fill(0));
+      agents[ag][y][wd][hr]+=c;
+    });
+    OH={meta:{years:years.map(String),source:'supabase'},grid,frt,agents};
+    OH_SRC='supabase';
+    return true;
+  }catch(e){ return false; }
+}
 function ohYears(){ return ohData().meta.years.map(String); }
 function ohFmt(n){ return (n||0).toLocaleString('id-ID'); }
 function ohPct(a,b){ return b? ((a/b)*100).toFixed(1).replace('.',',')+'%' : '—'; }
@@ -3567,6 +3598,11 @@ function renderOH(){
   }).join('');
 
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
+  const nt=document.getElementById('oh-note');
+  if(nt) nt.innerHTML = '📌 <b>Sumber data:</b> ' + (OH_SRC==='supabase'
+      ? 'tabel Supabase <b>cs_tiket_hourly</b> (agregat dari export Taptalk) — otomatis terbarui.'
+      : 'snapshot export Taptalk 2024–2026 yang ditanam di dashboard (belum tersambung ke Supabase).')
+    + ' Junk case tidak dihitung · waktu WIB · angka tidak terpengaruh filter tanggal di halaman Tiket.';
 }
 
 function ohInitControls(){
@@ -3595,6 +3631,7 @@ function ohInitControls(){
   }));
 }
 ohInitControls();
+ohLoadRemote().then(ok=>{ if(ok && curPage==='luarjam'){ renderOH(); } });
 </script>
 
 </body>
