@@ -855,7 +855,10 @@ canvas{display:block;width:100%!important;}
       <div class="ph-title">🕒 Tiket Masuk: Dalam vs Luar Jam Kerja CS</div>
       <div class="ph-sub">Membandingkan volume tiket Taptalk yang masuk saat jam kerja CS vs di luar jam kerja. Semua tiket dihitung, termasuk bot, spam, dan junk.</div>
     </div>
-    <span class="badge badge-blue" id="oh-scope-badge">Setiap hari · 08:00–23:00</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <span class="badge badge-blue" id="oh-scope-badge">Setiap hari · 08:00–23:00</span>
+      <span class="badge badge-green" id="oh-lastupd">—</span>
+    </div>
   </div>
 
   <div class="panel" style="margin-bottom:16px">
@@ -3466,7 +3469,7 @@ function doExportCSV() {
    Aturan: 08:00–23:00 = di jam kerja (23:00:00 termasuk)
            23:01–07:59 = di luar jam kerja
    ══════════════════════════════════════ */
-let OH_ALL=null, OH_MONTH=null, OH_SRC='embedded', OH_MONTHS=[], ohMonth=null, ohYear='', ohMonthCache={};
+let OH_ALL=null, OH_MONTH=null, OH_SRC='embedded', OH_MONTHS=[], ohMonth=null, ohYear='', ohMonthCache={}, OH_UPDATED=null;
 let ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null, ohMonthChart=null;
 
 const OH_EDGE_FALLBACK_DEF={"2024_0":2,"2024_1":4,"2024_2":3,"2024_3":2,"2024_4":2,"2024_5":1,"2024_6":3,"2025_0":4,"2025_1":3,"2025_2":5,"2025_3":4,"2025_4":3,"2025_5":6,"2026_0":3,"2026_2":6,"2026_3":1,"2026_5":3,"2026_6":2};
@@ -3611,9 +3614,10 @@ async function ohFetchAll(path, params){
 
 async function ohLoadRemote(){
   try{
-    const rows=await ohFetchAll('cs_tiket_hourly','select=year,weekday,hour,agent,cases,frt_seconds,frt_count&order=year,weekday,hour,agent');
+    const rows=await ohFetchAll('cs_tiket_hourly','select=year,weekday,hour,agent,cases,frt_seconds,frt_count,updated_at&order=year,weekday,hour,agent');
     if(!rows || !rows.length) return false;
     OH_ALL=ohBuild(rows); OH_SRC='supabase';
+    try{ const ts=rows.map(r=>r.updated_at).filter(Boolean).sort(); if(ts.length) OH_UPDATED=ts[ts.length-1]; }catch(e){}
     try{
       const e=await ohFetchAll('cs_tiket_edge','select=year,weekday,at_2300');
       if(e && e.length){ OH_EDGE={}; e.forEach(r=>{ OH_EDGE[r.year+'_'+r.weekday]=+r.at_2300||0; }); }
@@ -3649,6 +3653,16 @@ function renderOH(){
     hint.innerHTML = 'Aturan: tiket masuk <b>'+jam+'</b> dihitung <b style="color:var(--green)">jam kerja</b>; '
       + 'di luar itu (termasuk <b>23:01–07:59</b>) dihitung <b style="color:var(--red)">luar jam kerja</b>. '
       + 'Periode: <b>'+per+'</b> · hari kerja: <b>'+hari+'</b>.';
+  }
+  const updEl=document.getElementById('oh-lastupd');
+  if(updEl){
+    if(OH_UPDATED){
+      const dt=new Date(OH_UPDATED);
+      const d=dt.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+      const t=dt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}).replace(':','.');
+      updEl.textContent='🔄 Update '+d+' · '+t+' WIB';
+      updEl.title='Data diambil dari export Taptalk dan diunggah ke Supabase pada '+d+' '+t+' WIB';
+    } else { updEl.textContent='Update: snapshot'; }
   }
   const badge=document.getElementById('oh-scope-badge');
   if(badge) badge.textContent = ohPeriodLabel() + ' · ' + String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
@@ -3831,7 +3845,14 @@ function renderOH(){
   if(nt) nt.innerHTML='📌 <b>Sumber data:</b> '+(OH_SRC==='supabase'
       ? 'Supabase <b>cs_tiket_hourly</b> / <b>cs_tiket_monthly</b> (agregat export Taptalk) — otomatis terbarui.'
       : 'snapshot export Taptalk yang ditanam di dashboard.')
-    +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.';
+    +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.'
+    + (OH_UPDATED ? (()=>{
+        const dt=new Date(OH_UPDATED);
+        const d=dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
+        const nx=new Date(dt.getTime()+86400000).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
+        const mm=OH_MONTHS.length? (OH_MON[OH_MONTHS[OH_MONTHS.length-1].m-1]+' '+OH_MONTHS[OH_MONTHS.length-1].y) : '';
+        return '<br><b>Terakhir update: '+d+'</b>'+(mm?' · data s.d. '+mm:'')+' → tarik data berikutnya mulai <b>'+nx+'</b>.';
+      })() : '');
 }
 
 function ohPickMonth(m,y){
