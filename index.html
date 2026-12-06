@@ -3944,7 +3944,7 @@ function renderOH(){
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
   const nt=document.getElementById('oh-note');
   if(nt) nt.innerHTML='📌 <b>Sumber data:</b> Taptalk · '+(OH_SRC==='supabase'
-      ? 'Supabase <b>cs_tiket_hourly</b> / <b>cs_tiket_monthly</b> (agregat export Taptalk) — otomatis terbarui.'
+      ? 'Supabase <b>cs_tiket_hourly_'+OH_PLATFORM+'</b> / <b>cs_tiket_monthly_'+OH_PLATFORM+'</b> (agregat export Taptalk, terpisah per platform) — otomatis terbarui.'
       : 'snapshot export Taptalk yang ditanam di dashboard.')
     +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.'
     + (OH_UPDATED ? (()=>{
