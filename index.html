@@ -516,6 +516,24 @@ canvas{display:block;width:100%!important;}
 #page-luarjam .oh-heat th.tot{font-size:8.5px;color:var(--t3);width:44px}
 #page-luarjam .oh-heat td.tot{background:var(--bg);color:var(--t1);font-weight:800;font-size:10px;border-radius:5px}
 #page-luarjam .oh-heat td.grand{background:var(--bg2)}
+
+/* ── OMNICHANNEL NAV ── */
+.plat-head{justify-content:flex-start}
+.plat-caret{margin-left:auto;font-size:10px;opacity:.55;transition:transform .18s}
+.plat-group.collapsed .plat-caret{transform:rotate(-90deg)}
+.plat-group.collapsed .plat-sub{display:none}
+.plat-sub{padding:2px 0 4px 0}
+.nav-sub{padding-left:26px !important;font-size:12.5px}
+.nav-sub .nav-icon{font-size:12px;opacity:.85}
+.nav-sub.active{background:var(--blue-l) !important;color:var(--blue) !important;font-weight:700}
+.nav-sub.active .nav-icon{opacity:1}
+.plat-soon{font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--amber-l);color:var(--amber);margin-left:6px}
+.plat-empty{position:fixed;left:220px;right:0;top:var(--nav-h);bottom:0;background:var(--bg);z-index:180;display:flex;align-items:center;justify-content:center;padding:24px}
+.plat-empty-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);max-width:460px;padding:28px 26px;text-align:center}
+.plat-empty-card h3{font-size:17px;margin-bottom:8px}
+.plat-empty-card p{font-size:12.5px;color:var(--t2);line-height:1.6}
+.plat-empty-ic{font-size:34px;margin-bottom:10px}
+@media(max-width:900px){.plat-empty{left:0}}
 </style>
 </head>
 <body>
@@ -622,15 +640,51 @@ canvas{display:block;width:100%!important;}
     </div>
   </div>
   <nav class="sidebar-nav">
-    <div class="nav-section-label">Dashboard</div>
-    <button class="nav-item active" onclick="showPage('tiket',this)" id="nav-tiket">
-      <span class="nav-icon">📋</span> Tiket
-      <span class="nav-ct" id="nc-tiket">–</span>
-    </button>
-    <button class="nav-item" onclick="showPage('komplain',this)" id="nav-komplain">
-      <span class="nav-icon">⚠️</span> Komplain
-      <span class="nav-ct" id="nc-komplain">–</span>
-    </button>
+    <div class="nav-section-label">Omnichannel</div>
+
+    <div class="plat-group" id="pg-taptalk">
+      <button class="nav-item plat-head" onclick="togglePlat('taptalk')">
+        <span class="nav-icon">📱</span> Taptalk <span class="plat-caret">▾</span>
+      </button>
+      <div class="plat-sub">
+        <button class="nav-item nav-sub active" onclick="openPlat('taptalk','tiket',this)" id="nav-tiket">
+          <span class="nav-icon">📋</span> Tiket <span class="nav-ct" id="nc-tiket">–</span>
+        </button>
+        <button class="nav-item nav-sub" onclick="openPlat('taptalk','komplain',this)" id="nav-komplain">
+          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct" id="nc-komplain">–</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="plat-group collapsed" id="pg-wappin">
+      <button class="nav-item plat-head" onclick="togglePlat('wappin')">
+        <span class="nav-icon">💬</span> Wappin <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+      </button>
+      <div class="plat-sub">
+        <button class="nav-item nav-sub" onclick="openPlat('wappin','tiket',this)" id="nav-wappin-tiket">
+          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+        </button>
+        <button class="nav-item nav-sub" onclick="openPlat('wappin','komplain',this)" id="nav-wappin-komplain">
+          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="plat-group collapsed" id="pg-sapa">
+      <button class="nav-item plat-head" onclick="togglePlat('sapa')">
+        <span class="nav-icon">🗨️</span> Sapa <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+      </button>
+      <div class="plat-sub">
+        <button class="nav-item nav-sub" onclick="openPlat('sapa','tiket',this)" id="nav-sapa-tiket">
+          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+        </button>
+        <button class="nav-item nav-sub" onclick="openPlat('sapa','komplain',this)" id="nav-sapa-komplain">
+          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:16px">Tools</div>
     <button class="nav-item" onclick="showPage('recon',this)" id="nav-recon">
       <span class="nav-icon">🔄</span> Rekonsiliasi
       <span class="nav-ct" style="background:var(--amber-l);color:var(--amber)">GAP</span>
@@ -761,6 +815,14 @@ canvas{display:block;width:100%!important;}
 <div class="main-inner">
 
 <!-- PAGE: TIKET -->
+<div class="plat-empty" id="platEmpty" style="display:none">
+  <div class="plat-empty-card">
+    <div class="plat-empty-ic" id="platEmptyIcon">💬</div>
+    <h3 id="platEmptyTitle">Wappin</h3>
+    <p id="platEmptyText">Menu sudah disiapkan. Data tiket &amp; komplain Wappin akan tampil setelah integrasi berjalan (rencana 2027).</p>
+  </div>
+</div>
+
 <div class="page active" id="page-tiket">
   <div class="ph">
     <div><div class="ph-title">📋 Tiket — Taptalk</div><div class="ph-sub">Data sistem Taptalk · Semua channel</div></div>
@@ -1335,6 +1397,26 @@ let curPage='tiket',charts={},uploadType='tiket',kPage=1;
 const K_PP=20;
 
 // ── NAV ──
+const PLATFORMS = {
+  taptalk:{label:'Taptalk',ready:true,icon:'📱'},
+  wappin:{label:'Wappin',ready:false,icon:'💬'},
+  sapa:{label:'Sapa',ready:false,icon:'🗨️'}
+};
+let curPlatform = 'taptalk';
+function togglePlat(p){ const g=document.getElementById('pg-'+p); if(g) g.classList.toggle('collapsed'); }
+function openPlat(p,page,btn){
+  curPlatform = p;
+  document.querySelectorAll('.nav-sub').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  showPage(page, null);
+  const t=document.getElementById('topbar-title');
+  if(t) t.textContent = PLATFORMS[p].label + ' · ' + (page==='tiket'?'Tiket':'Komplain');
+  const ic=document.getElementById('platEmptyIcon'), ti=document.getElementById('platEmptyTitle'), tx=document.getElementById('platEmptyText');
+  if(ic) ic.textContent = PLATFORMS[p].icon;
+  if(ti) ti.textContent = PLATFORMS[p].label;
+  if(tx) tx.textContent = 'Menu ' + PLATFORMS[p].label + ' sudah disiapkan. Data tiket & komplain akan tampil setelah integrasi berjalan (rencana 2027).';
+}
+
 const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🕒 Luar Jam Kerja', settings:'⚙️ Pengaturan'};
 function toggleMobileSidebar(){
   document.getElementById('sidebar')?.classList.toggle('open');
@@ -1346,6 +1428,11 @@ function closeMobileSidebar(){
 }
 function showPage(id,btn){
   if(id!=='settings'&&!hasAccess(id))return;
+  const emp=document.getElementById('platEmpty');
+  if(emp){
+    const isDataPage=(id==='tiket'||id==='komplain');
+    emp.style.display=(isDataPage && !(PLATFORMS[curPlatform]||{ready:true}).ready)?'flex':'none';
+  }
   curPage=id;kPage=1;if(id==='settings'){renderSettings();}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active'));
@@ -1462,7 +1549,7 @@ function getFK(){
   }
   return filtered;
 }
-function applyFilters(){if(curPage==='tiket')buildTiket();else if(curPage==='komplain')buildKomplain();else if(curPage==='broadcast')buildBCCost();else if(curPage==='luarjam')renderOH();else buildRecon();}
+function applyFilters(){if(!(PLATFORMS[curPlatform]||{ready:true}).ready)return;if(curPage==='tiket')buildTiket();else if(curPage==='komplain')buildKomplain();else if(curPage==='broadcast')buildBCCost();else if(curPage==='luarjam')renderOH();else buildRecon();}
 function resetFilters(p){
   // Reset selects
   const selIds={
@@ -2390,6 +2477,7 @@ const ALL_PAGES=['tiket','komplain','recon','broadcast'];
 const PAGE_LABELS={tiket:'Tiket',komplain:'Komplain',recon:'Rekonsiliasi',broadcast:'Broadcast Cost'};
 function hasAccess(page){
   if(page==='luarjam')return true;
+  if(page==='tiket'||page==='komplain')return true;
   if(!currentUser)return false;
   if(currentUser.role==='admin')return true;
   var acc=currentUser.access;
