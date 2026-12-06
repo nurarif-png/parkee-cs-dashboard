@@ -858,7 +858,7 @@ canvas{display:block;width:100%!important;}
       <div class="ph-title">🕒 Tiket di Luar Jam Operasional</div>
       <div class="ph-sub">Tiket Taptalk yang masuk di luar hari &amp; jam kerja CS. Atur jam kerja di bawah — semua angka langsung menyesuaikan.</div>
     </div>
-    <span class="badge badge-blue" id="oh-scope-badge">Sen–Jum · 08:00–23:00</span>
+    <span class="badge badge-blue" id="oh-scope-badge">Setiap hari · 08:00–23:00</span>
   </div>
 
   <div class="panel" style="margin-bottom:16px">
@@ -867,10 +867,10 @@ canvas{display:block;width:100%!important;}
       <div class="oh-f"><label>Jam selesai</label><select id="oh-end"></select></div>
       <div class="oh-f"><label>Hari operasional</label><div class="oh-days" id="oh-days"></div></div>
       <div class="oh-presets">
-        <button class="oh-pill" data-p="8,23,0-4">Sen–Jum 08–23</button>
-        <button class="oh-pill" data-p="8,17,0-4">Sen–Jum 08–17</button>
-        <button class="oh-pill" data-p="8,20,0-4">Sen–Jum 08–20</button>
         <button class="oh-pill" data-p="8,23,0-6">Setiap hari 08–23</button>
+        <button class="oh-pill" data-p="8,17,0-6">Setiap hari 08–17</button>
+        <button class="oh-pill" data-p="8,20,0-6">Setiap hari 08–20</button>
+        <button class="oh-pill" data-p="8,23,0-4">Sen–Jum 08–23</button>
         <button class="oh-pill" data-p="0,24,0-6">Tanpa batas (24/7)</button>
       </div>
     </div>
@@ -3427,7 +3427,7 @@ function doExportCSV() {
 /* ══════════════════════════════════════
    LUAR JAM — tiket Taptalk di luar jam operasional
    ══════════════════════════════════════ */
-let OH=null, ohState={start:8,end:23,days:[0,1,2,3,4]}, ohChartInst=null;
+let OH=null, ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null;
 const OH_DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const OH_DAYFULL=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 function ohData(){ if(!OH) OH=JSON.parse(document.getElementById('OH_DATA').textContent); return OH; }
@@ -3437,9 +3437,9 @@ function ohPct(a,b){ return b? ((a/b)*100).toFixed(1).replace('.',',')+'%' : '�
 function ohIn(wd,hr){ return ohState.days.indexOf(wd)>=0 && hr>=ohState.start && hr<ohState.end; }
 
 function ohLoadState(){
-  try{ const s=JSON.parse(localStorage.getItem('ohState_v1')||'null'); if(s&&typeof s.start==='number'&&Array.isArray(s.days)) ohState=s; }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem('ohState_v2')||'null'); if(s&&typeof s.start==='number'&&Array.isArray(s.days)) ohState=s; }catch(e){}
 }
-function ohSaveState(){ try{ localStorage.setItem('ohState_v1', JSON.stringify(ohState)); }catch(e){} }
+function ohSaveState(){ try{ localStorage.setItem('ohState_v2', JSON.stringify(ohState)); }catch(e){} }
 
 function ohTotals(){
   const D=ohData(); let out=0,inw=0, un=0;
