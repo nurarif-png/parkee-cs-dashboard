@@ -891,18 +891,10 @@ canvas{display:block;width:100%!important;}
     <div id="oh-compare"></div>
   </div>
 
-  <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head" style="margin-bottom:10px">
-      <div class="panel-title">Kepadatan Tiket per Bulan</div>
-      <div style="font-size:11px;color:var(--t3)">klik batang untuk filter bulan tersebut</div>
-    </div>
-    <div style="position:relative;height:180px"><canvas id="oh-month-chart"></canvas></div>
-  </div>
-
   <div class="sl">Key Performance Indicators</div>
   <div class="g4" id="oh-kpis"></div>
 
-  <div class="sl">Sebaran Jam &amp; Penyebab</div>
+  <div class="sl">Sebaran Jam &amp; Kapan Masuk</div>
   <div class="g2">
     <div class="panel">
       <div class="panel-head">
@@ -920,12 +912,22 @@ canvas{display:block;width:100%!important;}
     </div>
   </div>
 
-  <div class="sl">Pola Hari &amp; Jam</div>
+  <div class="sl">Kepadatan Tiket</div>
   <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head">
+    <div class="panel-head" style="margin-bottom:8px">
       <div>
-        <div class="panel-title">Peta Kepadatan Tiket per Hari &amp; Jam</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:2px">1 kotak = 1 hari × 1 jam. Angka di dalam kotak = jumlah tiket yang masuk di jam itu.</div>
+        <div class="panel-title">Per Bulan</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">volume tiket tiap bulan — klik batang untuk filter bulan tersebut</div>
+      </div>
+    </div>
+    <div style="position:relative;height:170px"><canvas id="oh-month-chart"></canvas></div>
+
+    <div style="border-top:1px dashed var(--border);margin:16px 0 14px"></div>
+
+    <div class="panel-head" style="margin-bottom:8px">
+      <div>
+        <div class="panel-title">Per Hari &amp; Jam</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">1 kotak = 1 hari × 1 jam. Angka = jumlah tiket yang masuk di jam itu.</div>
       </div>
       <div class="oh-legend">
         <span><i style="background:#e8edf2"></i>kosong</span>
