@@ -1441,6 +1441,12 @@ function showPage(id,btn){
   if(btn) btn.classList.add('active');
   document.getElementById('fb-'+id)?.classList.remove('hidden');
   document.getElementById('topbar-title').textContent = PAGE_TITLES[id] || id;
+  if(id!=='luarjam' && window._ohTopbarSaved){
+    const lu2=document.getElementById('last-update-text'), ss2=document.getElementById('sync-status');
+    if(lu2 && window._ohTopbarSaved.lu!=null) lu2.textContent=window._ohTopbarSaved.lu;
+    if(ss2 && window._ohTopbarSaved.ss!=null) ss2.textContent=window._ohTopbarSaved.ss;
+    window._ohTopbarSaved=null;
+  }
   closeMobileSidebar();
   applyFilters();
 }
@@ -3127,7 +3133,10 @@ function updateLastUpdateInfo() {
   // Topbar badge
   const topEl = document.getElementById('last-update-text');
   if (topEl) {
-    if (window._curPage === 'komplain' && ds.komplain) {
+    if (window._curPage === 'luarjam' && typeof OH_UPDATED !== 'undefined' && OH_UPDATED) {
+      const _dt = new Date(OH_UPDATED);
+      topEl.textContent = 'Export Taptalk s.d. ' + _dt.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+    } else if (window._curPage === 'komplain' && ds.komplain) {
       topEl.textContent = 'Data per ' + ds.komplain.latest;
     } else if (window._curPage === 'recon') {
       topEl.textContent = 'Tiket: ' + (ds.tiket?.latest||'–') + ' · Komplain: ' + (ds.komplain?.latest||'–');
@@ -3942,6 +3951,20 @@ function renderOH(){
   }
 
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
+  // topbar: pakai konteks halaman ini (bukan angka live cs_tiket)
+  if(curPage==='luarjam'){
+    if(!window._ohTopbarSaved){
+      const _lu=document.getElementById('last-update-text'), _ss=document.getElementById('sync-status');
+      window._ohTopbarSaved={ lu:_lu?_lu.textContent:null, ss:_ss?_ss.textContent:null };
+    }
+    const lu=document.getElementById('last-update-text');
+    if(lu && OH_UPDATED){
+      const dt=new Date(OH_UPDATED);
+      lu.textContent='Export Taptalk s.d. '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+    }
+    const ss=document.getElementById('sync-status');
+    if(ss){ ss.textContent='☁ '+ohFmt(t.total)+' tiket (export) · per platform'; ss.title='Angka halaman ini dari export Taptalk, bukan tabel live cs_tiket'; }
+  }
   const nt=document.getElementById('oh-note');
   if(nt) nt.innerHTML='📌 <b>Sumber data:</b> Taptalk · '+(OH_SRC==='supabase'
       ? 'Supabase <b>cs_tiket_hourly_'+OH_PLATFORM+'</b> / <b>cs_tiket_monthly_'+OH_PLATFORM+'</b> (agregat export Taptalk, terpisah per platform) — otomatis terbarui.'
