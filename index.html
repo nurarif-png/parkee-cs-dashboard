@@ -55,6 +55,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-hei
   letter-spacing:1.2px;padding:0 8px;margin-bottom:6px;margin-top:12px;
 }
 .nav-section-label:first-child{margin-top:0}
+.nav-divider{height:1px;background:var(--border);margin:12px 8px 10px}
+#recon-tabs .utab{flex:1;min-width:0;white-space:nowrap;padding:7px 8px}
+#recon-tabs .utab span{white-space:nowrap}
 .nav-item{
   display:flex;align-items:center;gap:10px;
   padding:8px 10px;border-radius:var(--rs);
@@ -658,7 +661,7 @@ canvas{display:block;width:100%!important;}
 
     <div class="plat-group collapsed" id="pg-wappin">
       <button class="nav-item plat-head" onclick="togglePlat('wappin')">
-        <span class="nav-icon">💬</span> Wappin <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+        <span class="nav-icon">💚</span> Wappin <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub" onclick="openPlat('wappin','tiket',this)" id="nav-wappin-tiket">
@@ -672,7 +675,7 @@ canvas{display:block;width:100%!important;}
 
     <div class="plat-group collapsed" id="pg-sapa">
       <button class="nav-item plat-head" onclick="togglePlat('sapa')">
-        <span class="nav-icon">🗨️</span> Sapa <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+        <span class="nav-icon">👋</span> Sapa <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub" onclick="openPlat('sapa','tiket',this)" id="nav-sapa-tiket">
@@ -684,20 +687,20 @@ canvas{display:block;width:100%!important;}
       </div>
     </div>
 
-    <div class="nav-section-label" style="margin-top:16px">Tools</div>
-    <button class="nav-item" onclick="showPage('recon',this)" id="nav-recon">
-      <span class="nav-icon">🔄</span> Rekonsiliasi
-      <span class="nav-ct" style="background:var(--amber-l);color:var(--amber)">GAP</span>
+    <div class="nav-divider"></div>
+    <button class="nav-item" onclick="showPage('luarjam',this)" id="nav-luarjam">
+      <span class="nav-icon">🕒</span> Analisa Jam Kerja
+      <span class="nav-ct" id="nc-luarjam">–</span>
     </button>
     <button class="nav-item" onclick="showPage('broadcast',this)" id="nav-broadcast">
       <span class="nav-icon">📣</span> Broadcast Cost
       <span class="nav-ct" id="nc-broadcast">–</span>
     </button>
-    <div class="nav-section-label">Tools</div>
-    <button class="nav-item" onclick="showPage('luarjam',this)" id="nav-luarjam">
-      <span class="nav-icon">🕒</span> Analisa Jam Kerja
-      <span class="nav-ct" id="nc-luarjam">–</span>
+    <button class="nav-item" onclick="showPage('recon',this)" id="nav-recon">
+      <span class="nav-icon">🔄</span> Rekonsiliasi
+      <span class="nav-ct" style="background:var(--amber-l);color:var(--amber)">GAP</span>
     </button>
+    <div class="nav-divider"></div>
     <button class="nav-item" onclick="openExport()" id="btn-export">
       <span class="nav-icon">📥</span> Export CSV
     </button>
@@ -1095,6 +1098,24 @@ canvas{display:block;width:100%!important;}
     <div><div class="ph-title">🔄 Rekonsiliasi — Gap Analysis</div><div class="ph-sub">Taptalk (expected) vs Input CS (recorded) · Identifikasi missing complaint per bulan</div></div>
     <span class="badge badge-amber">GAP ANALYSIS</span>
   </div>
+  <div id="recon-tabs" style="display:flex;gap:6px;margin:0 0 16px">
+    <button class="utab active" onclick="setReconPlat('semua',this)">Semua</button>
+    <button class="utab" onclick="setReconPlat('taptalk',this)">📱 Taptalk</button>
+    <button class="utab" onclick="setReconPlat('wappin',this)">💚 Wappin <span style="font-size:9px;opacity:.65">2027</span></button>
+    <button class="utab" onclick="setReconPlat('sapa',this)">👋 Sapa <span style="font-size:9px;opacity:.65">2027</span></button>
+  </div>
+  <div class="panel g1" id="recon-cmp-wrap" style="margin-bottom:16px">
+    <div class="panel-head"><div class="panel-title">Gap per Omnichannel</div><div class="panel-meta">kelengkapan input CS tiap channel</div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Omnichannel</th><th>Komplain Masuk</th><th>Input CS</th><th>Kelupaan</th><th>Gap %</th><th>Status</th></tr></thead><tbody id="r-cmp-tbody"></tbody></table></div>
+  </div>
+  <div id="recon-empty" class="plat-empty" style="display:none">
+    <div class="plat-empty-card">
+      <div class="plat-empty-ic" id="reconEmptyIcon">💚</div>
+      <h3 id="reconEmptyTitle">Wappin</h3>
+      <p id="reconEmptyText">Rekonsiliasi akan tampil setelah integrasi berjalan (rencana 2027).</p>
+    </div>
+  </div>
+  <div id="recon-body">
   <div class="sl">Summary Gap</div>
   <div class="g4">
     <div class="kpi" style="--kc:var(--blue);--ki:var(--blue-l)"><div class="kpi-accent"></div><div class="kpi-icon">📥</div><div class="kpi-label">Total Expected</div><div class="kpi-val" id="r-exp">–</div><div class="kpi-sub">Komplain dari Taptalk</div></div>
@@ -1127,8 +1148,9 @@ canvas{display:block;width:100%!important;}
   <div class="sl">Detail Tabel</div>
   <div class="panel g1">
     <div class="panel-head"><div class="panel-title">Tabel Gap per Bulan</div></div>
-    <div class="tbl-wrap"><table><thead><tr><th>Bulan</th><th>Komplain Taptalk</th><th>Input CS</th><th>Kelupaan</th><th>Gap %</th><th>Status</th></tr></thead><tbody id="r-tbody"></tbody></table></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Bulan</th><th>Komplain Masuk</th><th>Input CS</th><th>Kelupaan</th><th>Gap %</th><th>Status</th></tr></thead><tbody id="r-tbody"></tbody></table></div>
   </div>
+  </div><!-- /recon-body -->
 </div>
 
 <div class="page" id="page-settings">
@@ -1399,8 +1421,8 @@ const K_PP=20;
 // ── NAV ──
 const PLATFORMS = {
   taptalk:{label:'Taptalk',ready:true,icon:'📱'},
-  wappin:{label:'Wappin',ready:false,icon:'💬'},
-  sapa:{label:'Sapa',ready:false,icon:'🗨️'}
+  wappin:{label:'Wappin',ready:false,icon:'💚'},
+  sapa:{label:'Sapa',ready:false,icon:'👋'}
 };
 let curPlatform = 'taptalk';
 function togglePlat(p){ const g=document.getElementById('pg-'+p); if(g) g.classList.toggle('collapsed'); }
@@ -1555,7 +1577,7 @@ function getFK(){
   }
   return filtered;
 }
-function applyFilters(){if(!(PLATFORMS[curPlatform]||{ready:true}).ready)return;if(curPage==='tiket')buildTiket();else if(curPage==='komplain')buildKomplain();else if(curPage==='broadcast')buildBCCost();else if(curPage==='luarjam')renderOH();else buildRecon();}
+function applyFilters(){if(!(PLATFORMS[curPlatform]||{ready:true}).ready)return;if(curPage==='tiket')buildTiket();else if(curPage==='komplain')buildKomplain();else if(curPage==='broadcast')buildBCCost();else if(curPage==='luarjam')renderOH();else if(curPage==='recon')onReconFilters();else buildRecon();}
 function resetFilters(p){
   // Reset selects
   const selIds={
@@ -2082,6 +2104,72 @@ function doDelete(){
 }
 
 // ── PAGE 3: RECON ──
+let reconPlat='semua';
+function setReconPlat(p,btn){
+  reconPlat=p;
+  var tabs=document.querySelectorAll('#recon-tabs .utab');
+  for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('active');
+  if(btn)btn.classList.add('active');
+  if(p!=='semua'&&p!=='taptalk'){
+    var m=PLATFORMS[p]||{label:p,icon:'•'};
+    var ic=document.getElementById('reconEmptyIcon'),ti=document.getElementById('reconEmptyTitle'),tx=document.getElementById('reconEmptyText');
+    if(ic)ic.textContent=m.icon;
+    if(ti)ti.textContent=m.label;
+    if(tx)tx.textContent='Rekonsiliasi '+m.label+' akan tampil setelah integrasi berjalan (rencana 2027).';
+  }
+  onReconFilters();
+}
+function onReconFilters(){
+  var hasData=(reconPlat==='semua'||reconPlat==='taptalk');
+  var b=document.getElementById('recon-body'),e2=document.getElementById('recon-empty');
+  if(b)b.style.display=hasData?'':'none';
+  if(e2)e2.style.display=hasData?'none':'flex';
+  renderReconCmp();
+  if(hasData)buildRecon();
+}
+function reconRange(){
+  var f=document.getElementById('fr-date-from'),t=document.getElementById('fr-date-to');
+  var fv=f?f.value:'',tv=t?t.value:'';
+  return{fv:fv?{y:+fv.slice(0,4),m:+fv.slice(5,7)}:null,tv:tv?{y:+tv.slice(0,4),m:+tv.slice(5,7)}:null};
+}
+function reconAggPlatform(p){
+  if(p!=='taptalk')return null;
+  var r=reconRange(),lb=(D.tiket&&D.tiket.labels)||[],ki=lb.indexOf('Komplain'),e=0,c=0;
+  if(ki<0)return{exp:0,rec:0,miss:0,gap:0};
+  D.tiket.rows.forEach(function(row){
+    if(row[3]!==ki)return;
+    var ym=row[0]*100+row[1];
+    if(r.fv&&ym<r.fv.y*100+r.fv.m)return;
+    if(r.tv&&ym>r.tv.y*100+r.tv.m)return;
+    e++;
+  });
+  D.komplain.rows.forEach(function(row){
+    var ym=row[0]*100+row[1];
+    if(r.fv&&ym<r.fv.y*100+r.fv.m)return;
+    if(r.tv&&ym>r.tv.y*100+r.tv.m)return;
+    c++;
+  });
+  var miss=Math.max(0,e-c),gap=e>0?+(miss/e*100).toFixed(1):0;
+  return{exp:e,rec:c,miss:miss,gap:gap};
+}
+function renderReconCmp(){
+  var tb=document.getElementById('r-cmp-tbody');if(!tb)return;
+  var out=[],order=['taptalk','wappin','sapa'];
+  order.forEach(function(p){
+    var m=PLATFORMS[p]||{label:p,icon:'•'},agg=reconAggPlatform(p);
+    if(agg&&D.komplain&&D.komplain.rows&&D.komplain.rows.length===0&&agg.exp>0){
+      out.push('<tr><td style="font-weight:600">'+m.icon+' '+m.label+'</td><td>'+N(agg.exp)+'</td><td colspan="4" style="text-align:center;color:var(--t3)">Memuat data input CS…</td></tr>');
+      return;
+    }
+    if(!agg){
+      out.push('<tr><td style="font-weight:600">'+m.icon+' '+m.label+'</td><td colspan="4" style="text-align:center;color:var(--t3)">Belum ada data · rencana 2027</td><td><span class="badge" style="background:var(--bg);color:var(--t3);border:1px solid var(--border)">2027</span></td></tr>');
+      return;
+    }
+    var st=agg.gap<=5?['🟢 Good','var(--green)']:(agg.gap<=15?['🟡 Warning','var(--amber)']:['🔴 Critical','var(--red)']);
+    out.push('<tr><td style="font-weight:600">'+m.icon+' '+m.label+'</td><td>'+N(agg.exp)+'</td><td>'+N(agg.rec)+'</td><td>'+(agg.miss>0?'<span style="color:var(--red);font-weight:600">'+N(agg.miss)+'</span>':'0')+'</td><td style="font-weight:600">'+agg.gap+'%</td><td style="color:'+st[1]+';font-weight:600">'+st[0]+'</td></tr>');
+  });
+  tb.innerHTML=out.join('');
+}
 function buildRecon(){
   const tRows=D.tiket.rows,kRows=D.komplain.rows,lb=D.tiket.labels,ki=lb.indexOf('Komplain');
   const sf=document.getElementById('fr-status').value;
