@@ -486,7 +486,7 @@ canvas{display:block;width:100%!important;}
 #page-luarjam .oh-ctl{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
 #page-luarjam .oh-f{display:flex;flex-direction:column;gap:5px}
 #page-luarjam .oh-f label{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
-#page-luarjam .oh-f select{font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px}
+#page-luarjam .oh-f select,#page-luarjam .oh-f input[type=date]{font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px}
 #page-luarjam .oh-days{display:flex;gap:5px;flex-wrap:wrap}
 #page-luarjam .oh-day{cursor:pointer;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--border);color:var(--t2);user-select:none}
 #page-luarjam .oh-day.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -935,6 +935,7 @@ canvas{display:block;width:100%!important;}
       <div class="oh-f"><label>Jam mulai</label><select id="oh-start"></select></div>
       <div class="oh-f"><label>Jam selesai</label><select id="oh-end"></select></div>
       <div class="oh-f"><label>Hari kerja CS</label><div class="oh-days" id="oh-days"></div></div>
+      <div class="oh-f"><label>Tanggal</label><input type="date" id="oh-date" title="Pilih satu tanggal (opsional)"></div>
       <div class="oh-f"><label>Tahun</label><select id="oh-year"><option value="">Semua tahun</option></select></div>
       <div class="oh-f"><label>Bulan</label><select id="oh-month"><option value="">Semua bulan</option></select></div>
     </div>
@@ -3654,7 +3655,7 @@ function doExportCSV() {
    Aturan: 08:00–23:00 = di jam kerja (23:00:00 termasuk)
            23:01–07:59 = di luar jam kerja
    ══════════════════════════════════════ */
-let OH_ALL=null, OH_MONTH=null, OH_SRC='embedded', OH_MONTHS=[], ohMonth=null, ohYear='', ohMonthCache={}, OH_UPDATED=null;
+let OH_ALL=null, OH_MONTH=null, OH_DATE=null, OH_DAILY=null, OH_SRC='embedded', OH_MONTHS=[], ohMonth=null, ohYear='', ohDate='', ohMonthCache={}, OH_UPDATED=null;
 let ohState={start:8,end:23,days:[0,1,2,3,4,5,6]}, ohChartInst=null, ohMonthChart=null;
 
 const OH_EDGE_FALLBACK_DEF={"2024_0":2,"2024_1":4,"2024_2":3,"2024_3":2,"2024_4":2,"2024_5":1,"2024_6":3,"2025_0":4,"2025_1":3,"2025_2":5,"2025_3":4,"2025_4":3,"2025_5":6,"2026_0":3,"2026_2":6,"2026_3":1,"2026_5":3,"2026_6":2};
@@ -3666,6 +3667,54 @@ const OH_MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov',
 function ohFmt(n){ return (n||0).toLocaleString('id-ID'); }
 function ohPct(a,b){ return b? ((a/b)*100).toFixed(1).replace('.',',')+'%' : '—'; }
 function ohEmbedded(){ return JSON.parse(document.getElementById('OH_DATA').textContent); }
+
+/* ── data harian (filter tanggal) ── */
+async function ohLoadDaily(){
+  if(OH_DAILY) return true;
+  try{
+    const res=await fetch('oh_daily.json',{cache:'no-store'});
+    if(!res.ok) return false;
+    OH_DAILY=await res.json();
+    const el=document.getElementById('oh-date');
+    if(el&&OH_DAILY.meta){ el.min=OH_DAILY.meta.from||''; el.max=OH_DAILY.meta.to||''; }
+    return true;
+  }catch(e){ return false; }
+}
+function ohDayParts(ds){ const d=new Date(ds+'T00:00:00'); return {y:d.getFullYear(),wd:(d.getDay()+6)%7,day:d.getDate(),mon:d.getMonth()}; }
+function ohBuildDate(ds){
+  const p=ohDayParts(ds), y=p.y;
+  const nums=s=>((s||'').split(',').map(Number));
+  const row=nums(OH_DAILY.d[ds]); while(row.length<24) row.push(0);
+  const f=nums(OH_DAILY.f[ds]);
+  const grid={[y]:Array.from({length:7},()=>Array(24).fill(0))}; grid[y][p.wd]=row.slice(0,24);
+  const frt={[y]:Array.from({length:7},()=>Array.from({length:24},()=>[0,0]))};
+  for(let h=0;h<24;h++) frt[y][p.wd][h]=[f[h*2]||0,f[h*2+1]||0];
+  const agents={};
+  Object.entries(OH_DAILY.a[ds]||{}).forEach(([name,cs])=>{
+    const arr=nums(cs); while(arr.length<24) arr.push(0);
+    agents[name]={[y]:Array.from({length:7},()=>Array(24).fill(0))};
+    agents[name][y][p.wd]=arr.slice(0,24);
+  });
+  return {meta:{years:[String(y)]},grid,frt,agents};
+}
+function ohChatRule(n){
+  if(!n) return null;
+  if(n<=40) return {l:'Low',c:'#15803d',bg:'#dcfce7'};
+  if(n<=60) return {l:'Normal',c:'#0f766e',bg:'#ccfbf1'};
+  if(n<=84) return {l:'Busy',c:'#b45309',bg:'#fef3c7'};
+  if(n<=100) return {l:'High',c:'#c2410c',bg:'#ffedd5'};
+  return {l:'Very High',c:'#b91c1c',bg:'#fee2e2'};
+}
+async function ohPickDate(ds){
+  if(!ds){ ohDate=''; OH_DATE=null; renderOH(); return; }
+  const ok=await ohLoadDaily();
+  if(!ok){ const h=document.getElementById('oh-hint'); if(h) h.innerHTML='⚠️ Data harian <b>oh_daily.json</b> belum bisa dimuat — filter tanggal butuh file ini.'; return; }
+  ohDate=ds; OH_DATE=ohBuildDate(ds);
+  ohMonth=null; OH_MONTH=null; ohYear='';
+  const ys=document.getElementById('oh-year'); if(ys) ys.value='';
+  const ms=document.getElementById('oh-month'); if(ms) ms.value='';
+  renderOH();
+}
 
 function ohBuild(rows){
   const years=[...new Set(rows.map(r=>+r.year))].filter(y=>y>2000).sort();
@@ -3698,6 +3747,7 @@ function ohSlice(D,y){
   return out;
 }
 function ohData(){
+  if(ohDate && OH_DATE) return OH_DATE;
   if(ohMonth && OH_MONTH) return OH_MONTH;
   const src = OH_ALL || (OH_ALL=ohEmbedded());
   if(ohYear) return ohSlice(src, +ohYear);
@@ -3718,12 +3768,14 @@ function ohInCount(y, wd, hr, n, dayIn){
   if(!dayIn) return 0;
   if(hr >= ohState.start && hr < ohState.end) return n;          // 08..22 penuh
   if(hr === ohState.end && ohState.end === 23){                   // batas 23:00 (menit 00 saja)
+    if(ohDate) return n;                                          // mode tanggal: presisi menit = seluruh jam 23:00 masuk
     return Math.min(n, +(OH_EDGE[y+'_'+wd]||0));
   }
   return 0;
 }
 
 function ohPeriodLabel(){
+  if(ohDate){ const p=ohDayParts(ohDate); return p.day+' '+OH_MON[p.mon]+' '+p.y; }
   if(ohMonth) return OH_MON[ohMonth.m-1] + (ohMonth.y? ' '+ohMonth.y : ' (semua tahun)');
   if(ohYear) return 'Tahun '+ohYear;
   const ys=ohYears();
@@ -3960,7 +4012,9 @@ function renderOH(){
     Array.from({length:24},(_,h)=>`<th${h===ohState.start?' style="color:var(--green)"':''} title="Jam ${String(h).padStart(2,'0')}:00–${String(h).padStart(2,'0')}:59">${String(h).padStart(2,'0')}</th>`).join('')+
     '<th class="tot">Total</th></tr>';
   let body='';
+  const onlyWd = ohDate ? ohDayParts(ohDate).wd : null;
   for(let wd=0;wd<7;wd++){
+    if(onlyWd!==null && wd!==onlyWd) continue;
     let cells='';
     for(let hr=0;hr<24;hr++){
       const v=agg[wd][hr];
@@ -3972,7 +4026,7 @@ function renderOH(){
       const txt=v? (v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v) : '';
       cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00–${String(hr).padStart(2,'0')}:59 — ${ohFmt(v)} tiket">${txt}</td>`;
     }
-    body+=`<tr><td class="dl">${OH_DAYS[wd]}</td>${cells}<td class="tot">${ohFmt(rowTot[wd])}</td></tr>`;
+    body+=`<tr><td class="dl"${ohDate?' style="width:48px"':''}>${OH_DAYS[wd]}${ohDate?' '+ohDayParts(ohDate).day:''}</td>${cells}<td class="tot">${ohFmt(rowTot[wd])}</td></tr>`;
   }
   let foot='<tr><td class="dl">Total</td>';
   for(let hr=0;hr<24;hr++) foot+=`<td class="tot">${colTot[hr]?(colTot[hr]>=1000?(Math.round(colTot[hr]/100)/10).toString().replace('.',',')+'k':colTot[hr]):''}</td>`;
@@ -3984,7 +4038,7 @@ function renderOH(){
     const busiestWD=rowTot.indexOf(Math.max(...rowTot));
     hEl.innerHTML=`<table class="oh-heat">${head}${body}${foot}</table>
       <div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6">
-        Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket — itu total untuk semua ${OH_DAYFULL[busiestWD]} di periode ini, bukan satu tanggal. Total baris = jumlah semua jam pada hari itu; total kolom = jumlah semua hari pada jam itu.
+        Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket — ${ohDate?'itu total untuk tanggal '+ohPeriodLabel()+'.':'itu total untuk semua '+OH_DAYFULL[busiestWD]+' di periode ini, bukan satu tanggal.'} Total baris = jumlah semua jam pada hari itu; total kolom = jumlah semua hari pada jam itu.
         Jam tersibuk: <b>${String(busyHr).padStart(2,'0')}:00</b> (${ohFmt(colTot[busyHr])} tiket). Hari tersibuk: <b>${OH_DAYFULL[busiestWD]}</b> (${ohFmt(rowTot[busiestWD])} tiket).
         Kotak hijau = di bawah 100 tiket, merah = 100 ke atas (makin gelap makin ramai).
       </div>`;
@@ -3995,15 +4049,21 @@ function renderOH(){
   const botRow=agAll.find(r=>r.name==='(belum di-assign)');
   const ag=agAll.filter(r=>r.name!=='(belum di-assign)').slice(0,8);
   const aEl=document.getElementById('oh-agents');
-  if(aEl) aEl.innerHTML=`<table class="oh-t"><thead><tr><th>Agen</th><th class="r">Total</th><th class="r">Luar jam</th><th class="r">Porsi</th></tr></thead><tbody>`+
-    ag.map(r=>`<tr><td style="font-weight:600">${r.name}</td><td class="r">${ohFmt(r.tot)}</td><td class="r" style="font-weight:700">${ohFmt(r.out)}</td>
-      <td class="r"><span class="oh-badge" style="background:${r.share>=40?'var(--red-l)':'var(--green-l)'};color:${r.share>=40?'var(--red)':'var(--green)'}">${r.share.toFixed(1).replace('.',',')}%</span></td></tr>`).join('')+
-    `</tbody></table>${botRow?`<div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.5">🤖 Selain itu ada <b>${ohFmt(botRow.out)}</b> tiket luar jam yang dijawab <b>Chatbot Auto Resolve</b> (tanpa agen) — tidak dimasukkan ke tabel agen.</div>`:''}`;
+  if(aEl){
+    const lvlOf=r=>ohDate?ohChatRule(r.tot):null;
+    aEl.innerHTML=`<table class="oh-t"><thead><tr><th>Agen</th><th class="r">Total</th><th class="r">Luar jam</th><th class="r">Porsi</th>${ohDate?'<th class="r">Level</th>':''}</tr></thead><tbody>`+
+    ag.map(r=>{const lv=lvlOf(r);return `<tr><td style="font-weight:600">${r.name}</td><td class="r">${ohFmt(r.tot)}</td><td class="r" style="font-weight:700">${ohFmt(r.out)}</td>
+      <td class="r"><span class="oh-badge" style="background:${r.share>=40?'var(--red-l)':'var(--green-l)'};color:${r.share>=40?'var(--red)':'var(--green)'}">${r.share.toFixed(1).replace('.',',')}%</span></td>
+      ${ohDate?`<td class="r"><span class="oh-badge" style="background:${lv?lv.bg:'var(--bg)'};color:${lv?lv.c:'var(--t3)'}">${lv?lv.l:'—'}</span></td>`:''}</tr>`;}).join('')+
+    `</tbody></table>`+(ohDate?`<div style="font-size:10.5px;color:var(--t3);margin-top:9px;line-height:1.6">Rules volume harian per agen: <b style="color:#15803d">Low 1–40</b> · <b style="color:#0f766e">Normal 41–60</b> · <b style="color:#b45309">Busy 61–84</b> · <b style="color:#c2410c">High 85–100</b> · <b style="color:#b91c1c">Very High &gt;100</b>.</div>`:'')+
+    `${botRow?`<div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.5">🤖 Selain itu ada <b>${ohFmt(botRow.out)}</b> tiket luar jam yang dijawab <b>Chatbot Auto Resolve</b> (tanpa agen) — tidak dimasukkan ke tabel agen.</div>`:''}`;
+  }
 
   // per tahun (hanya kalau semua periode)
   const yEl=document.getElementById('oh-years');
   if(yEl){
-    if(ohMonth){ yEl.innerHTML=`<div style="font-size:12px;color:var(--t2);line-height:1.6">Sedang melihat <b>${OH_MON[ohMonth.m-1]} ${ohMonth.y}</b>. Pilih <b>Semua periode</b> untuk lihat tren tahunan.</div>`; }
+    if(ohDate){ yEl.innerHTML=`<div style="font-size:12px;color:var(--t2);line-height:1.6">Sedang melihat <b>${ohPeriodLabel()}</b>. Pilih <b>Semua periode</b> untuk lihat tren tahunan.</div>`; }
+    else if(ohMonth){ yEl.innerHTML=`<div style="font-size:12px;color:var(--t2);line-height:1.6">Sedang melihat <b>${OH_MON[ohMonth.m-1]} ${ohMonth.y}</b>. Pilih <b>Semua periode</b> untuk lihat tren tahunan.</div>`; }
     else yEl.innerHTML=ohYears().map(y=>{
       let tot=0,out=0; const g=D.grid[y];
       for(let wd=0;wd<7;wd++) for(let hr=0;hr<24;hr++){ const n=g[wd][hr]; tot+=n;
@@ -4058,6 +4118,7 @@ function renderOH(){
       ? 'Supabase <b>cs_tiket_hourly_'+OH_PLATFORM+'</b> / <b>cs_tiket_monthly_'+OH_PLATFORM+'</b> (agregat export Taptalk, terpisah per platform) — otomatis terbarui.'
       : 'snapshot export Taptalk yang ditanam di dashboard.')
     +' Semua tiket dihitung (termasuk bot/spam/junk) · waktu WIB. Tiket tanpa agen = dijawab Chatbot Auto Resolve.'
+    + (ohDate?'<br><b>Mode tanggal:</b> memakai snapshot harian <b>oh_daily.json</b> (sumber export yang sama).':'')
     + (OH_UPDATED ? (()=>{
         const dt=new Date(OH_UPDATED);
         const d=dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
@@ -4069,6 +4130,8 @@ function renderOH(){
 
 function ohPickMonth(m,y){
   ohMonth={y:y?+y:null,m:+m}; OH_MONTH=null;
+  ohDate=''; OH_DATE=null;
+  const de=document.getElementById('oh-date'); if(de) de.value='';
   const ms=document.getElementById('oh-month');
   if(ms) ms.value=String(m);
   if(y){ const ys=document.getElementById('oh-year'); if(ys) ys.value=String(y); }
@@ -4089,6 +4152,12 @@ function ohFillFilters(){
     ms.disabled=!hasMonthly;
     ms.title=hasMonthly?'':'Filter bulan belum aktif — jalankan SQL tahap 2 dulu';
     if(ohMonth) ms.value=String(ohMonth.m);
+  }
+  const de=document.getElementById('oh-date');
+  if(de){
+    if(OH_DAILY&&OH_DAILY.meta){ de.min=OH_DAILY.meta.from||''; de.max=OH_DAILY.meta.to||''; }
+    de.value=ohDate||'';
+    de.disabled=false;
   }
 }
 
@@ -4124,14 +4193,21 @@ function ohInitControls(){
   const ySel=document.getElementById('oh-year');
   if(ySel) ySel.addEventListener('change',()=>{
     ohYear=ySel.value||'';
+    if(ohDate){ ohDate=''; OH_DATE=null; const de=document.getElementById('oh-date'); if(de) de.value=''; }
     if(ohMonth) ohPickMonth(ohMonth.m, ohYear||null);
     else { OH_MONTH=null; renderOH(); }
   });
   const mSel=document.getElementById('oh-month');
   if(mSel) mSel.addEventListener('change',()=>{
+    if(ohDate){ ohDate=''; OH_DATE=null; const de=document.getElementById('oh-date'); if(de) de.value=''; }
     if(!mSel.value){ ohMonth=null; OH_MONTH=null; renderOH(); return; }
     ohPickMonth(+mSel.value, ohYear||null);
   });
+  const dSel=document.getElementById('oh-date');
+  if(dSel){
+    dSel.addEventListener('focus',()=>{ ohLoadDaily(); });
+    dSel.addEventListener('change',()=>{ ohPickDate(dSel.value||''); });
+  }
 }
 
 ohInitControls();
