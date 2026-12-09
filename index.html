@@ -3789,6 +3789,15 @@ function ohChatRule(n){
   if(n<=100) return {l:'High',c:'#c2410c',bg:'#ffedd5'};
   return {l:'Very High',c:'#b91c1c',bg:'#fee2e2'};
 }
+function ohDayTotalStyle(v,mx){
+  if(!v) return {bg:'var(--bg)',fg:'var(--t3)'};
+  if(v<=40) return {bg:'#f0fdf4',fg:'#15803d'};
+  if(v<=60) return {bg:'#dcfce7',fg:'#166534'};
+  if(v<=84) return {bg:'#fef3c7',fg:'#b45309'};
+  if(v<=100) return {bg:'#ffedd5',fg:'#c2410c'};
+  const a=0.18+0.72*Math.min(1,(v-100)/Math.max(1,mx-100));
+  return {bg:`rgba(220,38,38,${a.toFixed(2)})`,fg:a>=0.40?'#fff':'#7f1d1d'};
+}
 async function ohPickDate(ds){
   if(!ds){ ohDate=''; OH_DATE=null; renderOH(); return; }
   const ok=await ohLoadDaily();
@@ -4094,6 +4103,7 @@ function renderOH(){
     Array.from({length:24},(_,h)=>`<th${h===ohState.start?' style="color:var(--green)"':''} title="Jam ${String(h).padStart(2,'0')}:00–${String(h).padStart(2,'0')}:59">${String(h).padStart(2,'0')}</th>`).join('')+
     '<th class="tot">Total</th></tr>';
   let body='';
+  const maxRowTot=Math.max(...rowTot,1);
   const onlyWd = ohDate ? ohDayParts(ohDate).wd : null;
   for(let wd=0;wd<7;wd++){
     if(onlyWd!==null && wd!==onlyWd) continue;
@@ -4111,7 +4121,8 @@ function renderOH(){
       const txt=v? (v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v) : '';
       cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00–${String(hr).padStart(2,'0')}:59 — ${ohFmt(v)} tiket">${txt}</td>`;
     }
-    body+=`<tr><td class="dl"${ohDate?' style="width:48px"':''}>${OH_DAYS[wd]}${ohDate?' '+ohDayParts(ohDate).day:''}</td>${cells}<td class="tot">${ohFmt(rowTot[wd])}</td></tr>`;
+    const ts=ohDayTotalStyle(rowTot[wd],maxRowTot);
+    body+=`<tr><td class="dl"${ohDate?' style="width:48px"':''}>${OH_DAYS[wd]}${ohDate?' '+ohDayParts(ohDate).day:''}</td>${cells}<td class="tot" style="background:${ts.bg};color:${ts.fg}">${ohFmt(rowTot[wd])}</td></tr>`;
   }
   const hEl=document.getElementById('oh-heat');
   if(hEl){
