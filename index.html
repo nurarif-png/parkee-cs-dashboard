@@ -507,6 +507,10 @@ canvas{display:block;width:100%!important;}
 #page-luarjam .oh-rule{margin-top:16px;padding-top:12px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--t2);line-height:1.6}
 #page-luarjam .oh-rule b{color:var(--t1)}
 #page-luarjam .oh-kpi-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+#page-luarjam .oh-rules{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+#page-luarjam .oh-rules-t{font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-right:2px}
+#page-luarjam .oh-lvl{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+#page-luarjam .oh-rules-hint{font-size:10.5px;color:var(--t3)}
 #page-luarjam .oh-kpi-col{justify-content:space-between}
 #page-luarjam .oh-kpi-col .kpi{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0;flex:1}
 #page-luarjam .oh-kpi-col .kpi-icon{margin:0;flex:0 0 42px;width:42px;height:42px;font-size:18px}
@@ -551,7 +555,7 @@ canvas{display:block;width:100%!important;}
 #page-luarjam .oh-heat th{font-size:7.5px;font-weight:700;color:var(--t3);text-align:center;padding:0;border:0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #page-luarjam .oh-heat td{height:26px;border-radius:5px;text-align:center;font-size:9px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 #page-luarjam .oh-heat td.dl{background:transparent;color:var(--t2);text-align:left;width:34px;font-size:10px}
-#page-luarjam .oh-legend{display:flex;gap:12px;font-size:11px;color:var(--t2);align-items:center}
+#page-luarjam .oh-legend{display:flex;gap:10px 12px;font-size:11px;color:var(--t2);align-items:center;flex-wrap:wrap}
 #page-luarjam .oh-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
 #page-luarjam .oh-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
 #page-luarjam .oh-heat th.corner{font-size:8.5px;text-align:left;color:var(--t3);width:52px;line-height:1.2}
@@ -1028,8 +1032,11 @@ canvas{display:block;width:100%!important;}
       </div>
       <div class="oh-legend">
         <span><i style="background:#e8edf2"></i>kosong</span>
-        <span><i style="background:#86efac"></i>di bawah 100</span>
-        <span><i style="background:#dc2626"></i>100 ke atas</span>
+        <span title="Low 1–40"><i style="background:#22c55e"></i>1–40</span>
+        <span title="Normal 41–60"><i style="background:#059669"></i>41–60</span>
+        <span title="Busy 61–84"><i style="background:#f59e0b"></i>61–84</span>
+        <span title="High 85–100"><i style="background:#ea580c"></i>85–100</span>
+        <span title="Very High >100"><i style="background:#dc2626"></i>&gt;100</span>
       </div>
     </div>
     <div id="oh-heat" style="overflow-x:auto"></div>
@@ -3776,7 +3783,7 @@ function ohShortDate(ds){ const p=ds.split('-'); return (+p[2])+' '+OH_MON[(+p[1
 function ohChatRule(n){
   if(!n) return null;
   if(n<=40) return {l:'Low',c:'#15803d',bg:'#dcfce7'};
-  if(n<=60) return {l:'Normal',c:'#0f766e',bg:'#ccfbf1'};
+  if(n<=60) return {l:'Normal',c:'#047857',bg:'#d1fae5'};
   if(n<=84) return {l:'Busy',c:'#b45309',bg:'#fef3c7'};
   if(n<=100) return {l:'High',c:'#c2410c',bg:'#ffedd5'};
   return {l:'Very High',c:'#b91c1c',bg:'#fee2e2'};
@@ -4094,8 +4101,11 @@ function renderOH(){
       const v=agg[wd][hr];
       let bg='#f8fafc', fg='#cbd5e1';
       if(v>0){
-        if(v<100){ const a=0.20+0.55*(v/100); bg=`rgba(22,163,74,${a.toFixed(2)})`; fg=v>=45?'#fff':'#14532d'; }
-        else { const a=0.30+0.65*Math.pow(Math.min(v,hmax)/hmax,0.7); bg=`rgba(220,38,38,${a.toFixed(2)})`; fg='#fff'; }
+        if(v<=40){ const a=0.22+0.38*(v/40); bg=`rgba(34,197,94,${a.toFixed(2)})`; fg=v<20?'#14532d':'#fff'; }
+        else if(v<=60){ const a=0.45+0.20*((v-41)/19); bg=`rgba(5,150,105,${a.toFixed(2)})`; fg='#fff'; }
+        else if(v<=84){ const a=0.60+0.20*((v-61)/23); bg=`rgba(245,158,11,${a.toFixed(2)})`; fg='#4a2a00'; }
+        else if(v<=100){ const a=0.70+0.15*((v-85)/15); bg=`rgba(234,88,12,${a.toFixed(2)})`; fg='#fff'; }
+        else { const a=0.78+0.17*Math.min(1,(v-100)/Math.max(1,hmax-100)); bg=`rgba(220,38,38,${a.toFixed(2)})`; fg='#fff'; }
       }
       const txt=v? (v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'k':v) : '';
       cells+=`<td style="background:${bg};color:${fg}" title="${OH_DAYFULL[wd]} ${String(hr).padStart(2,'0')}:00–${String(hr).padStart(2,'0')}:59 — ${ohFmt(v)} tiket">${txt}</td>`;
@@ -4114,7 +4124,7 @@ function renderOH(){
       <div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6">
         Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket — ${ohDate?'itu total untuk tanggal '+ohPeriodLabel()+'.':'itu total untuk semua '+OH_DAYFULL[busiestWD]+' di periode ini, bukan satu tanggal.'} Total baris = jumlah semua jam pada hari itu; total kolom = jumlah semua hari pada jam itu.
         Jam tersibuk: <b>${String(busyHr).padStart(2,'0')}:00</b> (${ohFmt(colTot[busyHr])} tiket). Hari tersibuk: <b>${OH_DAYFULL[busiestWD]}</b> (${ohFmt(rowTot[busiestWD])} tiket).
-        Kotak hijau = di bawah 100 tiket, merah = 100 ke atas (makin gelap makin ramai).
+        Warna kotak mengikuti level volume: hijau 1–40 · hijau tua 41–60 · oranye 61–84 · oranye tua 85–100 · merah &gt;100 (makin gelap makin ramai).
       </div>`;
   }
 
@@ -4129,7 +4139,15 @@ function renderOH(){
     ag.map(r=>{const lv=lvlOf(r);return `<tr><td style="font-weight:600">${r.name}</td><td class="r">${ohFmt(r.tot)}</td><td class="r" style="font-weight:700">${ohFmt(r.out)}</td>
       <td class="r"><span class="oh-badge" style="background:${r.share>=40?'var(--red-l)':'var(--green-l)'};color:${r.share>=40?'var(--red)':'var(--green)'}">${r.share.toFixed(1).replace('.',',')}%</span></td>
       ${ohDate?`<td class="r"><span class="oh-badge" style="background:${lv?lv.bg:'var(--bg)'};color:${lv?lv.c:'var(--t3)'}">${lv?lv.l:'—'}</span></td>`:''}</tr>`;}).join('')+
-    `</tbody></table>`+(ohDate?`<div style="font-size:10.5px;color:var(--t3);margin-top:9px;line-height:1.6">Rules volume harian per agen: <b style="color:#15803d">Low 1–40</b> · <b style="color:#0f766e">Normal 41–60</b> · <b style="color:#b45309">Busy 61–84</b> · <b style="color:#c2410c">High 85–100</b> · <b style="color:#b91c1c">Very High &gt;100</b>.</div>`:'')+
+    `</tbody></table>`+
+    `<div class="oh-rules"><span class="oh-rules-t">Volume chat / agen / hari</span>`+
+      `<span class="oh-lvl" style="background:#dcfce7;color:#15803d">Low 1–40</span>`+
+      `<span class="oh-lvl" style="background:#d1fae5;color:#047857">Normal 41–60</span>`+
+      `<span class="oh-lvl" style="background:#fef3c7;color:#b45309">Busy 61–84</span>`+
+      `<span class="oh-lvl" style="background:#ffedd5;color:#c2410c">High 85–100</span>`+
+      `<span class="oh-lvl" style="background:#fee2e2;color:#b91c1c">Very High &gt;100</span>`+
+      (ohDate?'':'<span class="oh-rules-hint">Pilih rentang 1 hari untuk lihat level per agen.</span>')+
+    `</div>`+
     `${botRow?`<div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.5">🤖 Selain itu ada <b>${ohFmt(botRow.out)}</b> tiket luar jam yang dijawab <b>Chatbot Auto Resolve</b> (tanpa agen) — tidak dimasukkan ke tabel agen.</div>`:''}`;
   }
 
