@@ -508,9 +508,9 @@ canvas{display:block;width:100%!important;}
 #page-luarjam table.oh-t td{padding:9px 8px;border-bottom:1px solid #f1f5f9;color:var(--t1)}
 #page-luarjam table.oh-t tr:last-child td{border-bottom:0}
 #page-luarjam .r{text-align:right}
-#page-luarjam .oh-heat{width:calc(100% - 4px);border-collapse:separate;border-spacing:2px;table-layout:fixed;min-width:700px}
-#page-luarjam .oh-heat th{font-size:9px;font-weight:700;color:var(--t3);text-align:center;padding:0;border:0}
-#page-luarjam .oh-heat td{height:26px;border-radius:5px;text-align:center;font-size:9.5px;font-weight:700;color:#fff}
+#page-luarjam .oh-heat{width:calc(100% - 4px);border-collapse:separate;border-spacing:2px;table-layout:fixed;min-width:880px}
+#page-luarjam .oh-heat th{font-size:7.5px;font-weight:700;color:var(--t3);text-align:center;padding:0;border:0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#page-luarjam .oh-heat td{height:26px;border-radius:5px;text-align:center;font-size:9px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 #page-luarjam .oh-heat td.dl{background:transparent;color:var(--t2);text-align:left;width:34px;font-size:10px}
 #page-luarjam .oh-legend{display:flex;gap:12px;font-size:11px;color:var(--t2);align-items:center}
 #page-luarjam .oh-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
@@ -995,7 +995,7 @@ canvas{display:block;width:100%!important;}
     <div class="panel-head" style="margin-bottom:8px">
       <div>
         <div class="panel-title">Per Hari &amp; Jam</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:2px">1 kotak = 1 hari × 1 jam. Angka = jumlah tiket yang masuk di jam itu.</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">1 kotak = total tiket di jam itu untuk <b>semua hari tersebut</b> dalam periode terpilih (bukan 1 tanggal).</div>
       </div>
       <div class="oh-legend">
         <span><i style="background:#e8edf2"></i>kosong</span>
@@ -3957,7 +3957,7 @@ function renderOH(){
   const grand=colTot.reduce((a,b)=>a+b,0);
 
   let head='<tr><th class="corner">Hari \\ Jam</th>'+
-    Array.from({length:24},(_,h)=>`<th${h===ohState.start?' style="color:var(--green)"':''}>${h%2===0?String(h).padStart(2,'0'):''}</th>`).join('')+
+    Array.from({length:24},(_,h)=>`<th${h===ohState.start?' style="color:var(--green)"':''} title="Jam ${String(h).padStart(2,'0')}:00–${String(h).padStart(2,'0')}:59">${String(h).padStart(2,'0')}</th>`).join('')+
     '<th class="tot">Total</th></tr>';
   let body='';
   for(let wd=0;wd<7;wd++){
@@ -3984,7 +3984,7 @@ function renderOH(){
     const busiestWD=rowTot.indexOf(Math.max(...rowTot));
     hEl.innerHTML=`<table class="oh-heat">${head}${body}${foot}</table>
       <div style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6">
-        Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket.
+        Cara baca: cari hari (kiri) lalu jam (atas). Contoh: <b>${OH_DAYS[busiestWD]}</b> jam <b>${String(busyHr).padStart(2,'0')}:00</b> = <b>${ohFmt(agg[busiestWD][busyHr])}</b> tiket — itu total untuk semua ${OH_DAYFULL[busiestWD]} di periode ini, bukan satu tanggal. Total baris = jumlah semua jam pada hari itu; total kolom = jumlah semua hari pada jam itu.
         Jam tersibuk: <b>${String(busyHr).padStart(2,'0')}:00</b> (${ohFmt(colTot[busyHr])} tiket). Hari tersibuk: <b>${OH_DAYFULL[busiestWD]}</b> (${ohFmt(rowTot[busiestWD])} tiket).
         Kotak hijau = di bawah 100 tiket, merah = 100 ke atas (makin gelap makin ramai).
       </div>`;
