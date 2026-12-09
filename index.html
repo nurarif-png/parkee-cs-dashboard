@@ -733,7 +733,7 @@ canvas{display:block;width:100%!important;}
 
     <div class="nav-divider"></div>
     <button class="nav-item" onclick="showPage('luarjam',this)" id="nav-luarjam">
-      <span class="nav-icon">🕒</span> Analisa Jam Kerja
+      <span class="nav-icon">🎫</span> Ticket Distribution
       <span class="nav-ct" id="nc-luarjam">–</span>
     </button>
     <button class="nav-item" onclick="showPage('broadcast',this)" id="nav-broadcast">
@@ -961,7 +961,7 @@ canvas{display:block;width:100%!important;}
 <div class="page" id="page-luarjam">
   <div class="ph">
     <div>
-      <div class="ph-title">🕒 Analisa Jam Kerja — Taptalk</div>
+      <div class="ph-title">🎫 Ticket Distribution Overview — Taptalk</div>
       <div class="ph-sub">Membandingkan volume tiket Taptalk yang masuk saat jam kerja CS vs di luar jam kerja. Semua tiket dihitung, termasuk bot, spam, dan junk.</div>
     </div>
   </div>
@@ -1476,7 +1476,7 @@ function openPlat(p,page,btn){
   if(tx) tx.textContent = 'Menu ' + PLATFORMS[p].label + ' sudah disiapkan. Data tiket & komplain akan tampil setelah integrasi berjalan (rencana 2027).';
 }
 
-const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🕒 Analisa Jam Kerja', settings:'⚙️ Pengaturan'};
+const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🎫 Ticket Distribution', settings:'⚙️ Pengaturan'};
 function toggleMobileSidebar(){
   document.getElementById('sidebar')?.classList.toggle('open');
   document.getElementById('sidebar-overlay')?.classList.toggle('open');
