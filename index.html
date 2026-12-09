@@ -731,6 +731,20 @@ canvas{display:block;width:100%!important;}
       </div>
     </div>
 
+    <div class="plat-group collapsed" id="pg-tiktok">
+      <button class="nav-item plat-head" onclick="togglePlat('tiktok')">
+        <span class="nav-icon">🛍️</span> TikTok Shop <span class="plat-soon">NEW</span> <span class="plat-caret">▾</span>
+      </button>
+      <div class="plat-sub">
+        <button class="nav-item nav-sub" onclick="openPlat('tiktok','tiket',this)" id="nav-tiktok-tiket">
+          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+        </button>
+        <button class="nav-item nav-sub" onclick="openPlat('tiktok','komplain',this)" id="nav-tiktok-komplain">
+          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+        </button>
+      </div>
+    </div>
+
     <div class="nav-divider"></div>
     <button class="nav-item" onclick="showPage('luarjam',this)" id="nav-luarjam">
       <span class="nav-icon">🎫</span> Ticket Distribution
@@ -1140,6 +1154,7 @@ canvas{display:block;width:100%!important;}
     <button class="utab" onclick="setReconPlat('taptalk',this)">📱 Taptalk</button>
     <button class="utab" onclick="setReconPlat('wappin',this)">💚 Wappin <span style="font-size:9px;opacity:.65">2027</span></button>
     <button class="utab" onclick="setReconPlat('sapa',this)">👋 Sapa <span style="font-size:9px;opacity:.65">2027</span></button>
+    <button class="utab" onclick="setReconPlat('tiktok',this)">🛍️ TikTok Shop <span style="font-size:9px;opacity:.65">NEW</span></button>
   </div>
   <div class="panel g1" id="recon-cmp-wrap" style="margin-bottom:16px">
     <div class="panel-head"><div class="panel-title">Gap per Omnichannel</div><div class="panel-meta">kelengkapan input CS tiap channel</div></div>
@@ -1459,7 +1474,8 @@ const K_PP=20;
 const PLATFORMS = {
   taptalk:{label:'Taptalk',ready:true,icon:'📱'},
   wappin:{label:'Wappin',ready:false,icon:'💚'},
-  sapa:{label:'Sapa',ready:false,icon:'👋'}
+  sapa:{label:'Sapa',ready:false,icon:'👋'},
+  tiktok:{label:'TikTok Shop',ready:false,icon:'🛍️'}
 };
 let curPlatform = 'taptalk';
 function togglePlat(p){ const g=document.getElementById('pg-'+p); if(g) g.classList.toggle('collapsed'); }
@@ -1473,7 +1489,7 @@ function openPlat(p,page,btn){
   const ic=document.getElementById('platEmptyIcon'), ti=document.getElementById('platEmptyTitle'), tx=document.getElementById('platEmptyText');
   if(ic) ic.textContent = PLATFORMS[p].icon;
   if(ti) ti.textContent = PLATFORMS[p].label;
-  if(tx) tx.textContent = 'Menu ' + PLATFORMS[p].label + ' sudah disiapkan. Data tiket & komplain akan tampil setelah integrasi berjalan (rencana 2027).';
+  if(tx) tx.textContent = 'Menu ' + PLATFORMS[p].label + ' sudah disiapkan. Data tiket & komplain akan tampil setelah integrasi berjalan.';
 }
 
 const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🎫 Ticket Distribution', settings:'⚙️ Pengaturan'};
@@ -2191,7 +2207,7 @@ function reconAggPlatform(p){
 }
 function renderReconCmp(){
   var tb=document.getElementById('r-cmp-tbody');if(!tb)return;
-  var out=[],order=['taptalk','wappin','sapa'];
+  var out=[],order=['taptalk','wappin','sapa','tiktok'];
   order.forEach(function(p){
     var m=PLATFORMS[p]||{label:p,icon:'•'},agg=reconAggPlatform(p);
     if(agg&&D.komplain&&D.komplain.rows&&D.komplain.rows.length===0&&agg.exp>0){
