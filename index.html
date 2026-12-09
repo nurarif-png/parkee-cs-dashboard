@@ -483,13 +483,38 @@ canvas{display:block;width:100%!important;}
 .set-err-inline{font-size:10.5px;color:var(--red);margin-top:4px}
 
 /* ══ LUAR JAM ══ */
-#page-luarjam .oh-ctl{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-#page-luarjam .oh-f{display:flex;flex-direction:column;gap:5px}
-#page-luarjam .oh-f label{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
-#page-luarjam .oh-f select,#page-luarjam .oh-f input[type=date]{font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px}
+#page-luarjam .oh-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;margin-bottom:16px}
+#page-luarjam .oh-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+#page-luarjam .oh-card-title{font-size:13.5px;font-weight:800;color:var(--t1);letter-spacing:-.01em}
+#page-luarjam .oh-summary{font-size:11.5px;color:var(--t3);margin-top:3px;line-height:1.5}
+#page-luarjam .oh-reset{font-size:11.5px;font-weight:700;color:var(--t2);background:var(--white);border:1px solid var(--border);padding:7px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+#page-luarjam .oh-reset:hover{color:var(--red);background:var(--red-l);border-color:var(--red-m)}
+#page-luarjam .oh-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 24px}
+#page-luarjam .oh-group{min-width:0}
+#page-luarjam .oh-span2{grid-column:1/-1}
+#page-luarjam .oh-gl{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+#page-luarjam .oh-row3{display:grid;grid-template-columns:1.1fr .9fr .8fr;gap:10px}
+#page-luarjam .oh-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#page-luarjam .oh-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+#page-luarjam .oh-field span{font-size:10px;font-weight:600;color:var(--t3)}
+#page-luarjam .oh-field select,#page-luarjam .oh-field input{height:38px;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:0 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t1)}
+#page-luarjam .oh-field select:focus,#page-luarjam .oh-field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+#page-luarjam .oh-preset-sel{height:38px;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:0 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--t1)}
+#page-luarjam .oh-rule{margin-top:16px;padding-top:12px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--t2);line-height:1.6}
+#page-luarjam .oh-rule b{color:var(--t1)}
+#page-luarjam .oh-kpi-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+#page-luarjam .oh-kpi-col .kpi{flex:1;margin:0}
 #page-luarjam .oh-days{display:flex;gap:5px;flex-wrap:wrap}
 #page-luarjam .oh-day{cursor:pointer;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--border);color:var(--t2);user-select:none}
 #page-luarjam .oh-day.on{background:var(--blue);border-color:var(--blue);color:#fff}
+@media(max-width:760px){
+  #page-luarjam .oh-card{padding:16px}
+  #page-luarjam .oh-grid{grid-template-columns:1fr;gap:16px}
+  #page-luarjam .oh-row3{grid-template-columns:1fr 1fr}
+  #page-luarjam .oh-field:first-child{grid-column:1/-1}
+  #page-luarjam .oh-days{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  #page-luarjam .oh-day{flex:0 0 auto}
+}
 #page-luarjam .oh-presets{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
 #page-luarjam .oh-pill{cursor:pointer;font-size:11px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--t2)}
 #page-luarjam .oh-pill:hover{border-color:var(--blue);color:var(--blue)}
@@ -920,48 +945,61 @@ canvas{display:block;width:100%!important;}
       <div class="ph-title">🕒 Analisa Jam Kerja — Taptalk</div>
       <div class="ph-sub">Membandingkan volume tiket Taptalk yang masuk saat jam kerja CS vs di luar jam kerja. Semua tiket dihitung, termasuk bot, spam, dan junk.</div>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-      <span class="badge badge-blue" id="oh-scope-badge">Setiap hari · 08:00–23:00</span>
-      <span class="badge badge-green" id="oh-lastupd">—</span>
-    </div>
   </div>
 
-  <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head" style="margin-bottom:10px">
-      <div class="panel-title">Pengaturan Jam Kerja CS</div>
-      <div style="font-size:11px;color:var(--t3)">angka di halaman ini dibagi berdasarkan pengaturan ini</div>
+  <div class="oh-card">
+    <div class="oh-card-head">
+      <div>
+        <div class="oh-card-title">Pengaturan Analisa</div>
+        <div class="oh-summary" id="oh-summary">—</div>
+      </div>
+      <button class="oh-reset" onclick="ohResetFilters()">Reset</button>
     </div>
-    <div class="oh-ctl">
-      <div class="oh-f"><label>Jam mulai</label><select id="oh-start"></select></div>
-      <div class="oh-f"><label>Jam selesai</label><select id="oh-end"></select></div>
-      <div class="oh-f"><label>Hari kerja CS</label><div class="oh-days" id="oh-days"></div></div>
-      <div class="oh-f"><label>Tanggal</label><input type="date" id="oh-date" title="Pilih satu tanggal (opsional)"></div>
-      <div class="oh-f"><label>Tahun</label><select id="oh-year"><option value="">Semua tahun</option></select></div>
-      <div class="oh-f"><label>Bulan</label><select id="oh-month"><option value="">Semua bulan</option></select></div>
-    </div>
-    <div class="oh-presets-wrap">
-      <div class="oh-plabel">Skenario cepat</div>
-      <div class="oh-presets" style="margin-left:0">
-        <button class="oh-pill" data-p="8,23,0-6">Setiap hari 08–23</button>
-        <button class="oh-pill" data-p="8,17,0-6">Setiap hari 08–17</button>
-        <button class="oh-pill" data-p="8,20,0-6">Setiap hari 08–20</button>
-        <button class="oh-pill" data-p="8,23,0-4">Sen–Jum 08–23</button>
-        <button class="oh-pill" data-p="0,24,0-6">Tanpa batas (24/7)</button>
+    <div class="oh-grid">
+      <div class="oh-group">
+        <div class="oh-gl">Periode</div>
+        <div class="oh-row3">
+          <label class="oh-field"><span>Tanggal</span><input type="date" id="oh-date" title="Pilih satu tanggal (opsional)"></label>
+          <label class="oh-field"><span>Bulan</span><select id="oh-month"><option value="">Semua bulan</option></select></label>
+          <label class="oh-field"><span>Tahun</span><select id="oh-year"><option value="">Semua tahun</option></select></label>
+        </div>
+      </div>
+      <div class="oh-group">
+        <div class="oh-gl">Jam kerja</div>
+        <div class="oh-row2">
+          <label class="oh-field"><span>Mulai</span><select id="oh-start"></select></label>
+          <label class="oh-field"><span>Selesai</span><select id="oh-end"></select></label>
+        </div>
+      </div>
+      <div class="oh-group oh-span2">
+        <div class="oh-gl">Hari kerja CS</div>
+        <div class="oh-days" id="oh-days"></div>
+      </div>
+      <div class="oh-group oh-span2">
+        <div class="oh-gl">Skenario cepat</div>
+        <select id="oh-preset" class="oh-preset-sel">
+          <option value="">Pilih skenario…</option>
+          <option value="8,23,0-6">Setiap hari 08–23</option>
+          <option value="8,17,0-6">Setiap hari 08–17</option>
+          <option value="8,20,0-6">Setiap hari 08–20</option>
+          <option value="8,23,0-4">Sen–Jum 08–23</option>
+          <option value="0,24,0-6">Tanpa batas (24/7)</option>
+        </select>
       </div>
     </div>
-    <div class="oh-hint" id="oh-hint">—</div>
+    <div class="oh-rule" id="oh-hint">—</div>
   </div>
 
-  <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head" style="margin-bottom:14px">
-      <div class="panel-title">Perbandingan Tiket Masuk</div>
-      <div style="font-size:11px;color:var(--t3)">semua tiket, termasuk bot / spam / junk</div>
+  <div class="g2" style="margin-bottom:16px;align-items:stretch">
+    <div class="panel" style="margin:0">
+      <div class="panel-head" style="margin-bottom:14px">
+        <div class="panel-title">Perbandingan Tiket Masuk</div>
+        <div style="font-size:11px;color:var(--t3)">semua tiket, termasuk bot / spam / junk</div>
+      </div>
+      <div id="oh-compare"></div>
     </div>
-    <div id="oh-compare"></div>
+    <div class="oh-kpi-col" id="oh-kpis"></div>
   </div>
-
-  <div class="sl">Key Performance Indicators</div>
-  <div class="g4" id="oh-kpis"></div>
 
   <div class="sl">Sebaran Jam &amp; Kapan Masuk</div>
   <div class="g2">
@@ -981,18 +1019,8 @@ canvas{display:block;width:100%!important;}
     </div>
   </div>
 
-  <div class="sl">Kepadatan Tiket</div>
+  <div class="sl">Kepadatan Tiket per Hari &amp; Jam</div>
   <div class="panel" style="margin-bottom:16px">
-    <div class="panel-head" style="margin-bottom:8px">
-      <div>
-        <div class="panel-title">Per Bulan</div>
-        <div style="font-size:11px;color:var(--t3);margin-top:2px">volume tiket tiap bulan — klik batang untuk filter bulan tersebut</div>
-      </div>
-    </div>
-    <div style="position:relative;height:170px"><canvas id="oh-month-chart"></canvas></div>
-
-    <div style="border-top:1px dashed var(--border);margin:16px 0 14px"></div>
-
     <div class="panel-head" style="margin-bottom:8px">
       <div>
         <div class="panel-title">Per Hari &amp; Jam</div>
@@ -3900,9 +3928,8 @@ function renderOH(){
     const jam=String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
     const hari=ohState.days.length===7?'setiap hari':(ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—');
     const per = ohPeriodLabel();
-    hint.innerHTML = 'Aturan: tiket masuk <b>'+jam+'</b> dihitung <b style="color:var(--green)">jam kerja</b>; '
-      + 'di luar itu (termasuk <b>23:01–07:59</b>) dihitung <b style="color:var(--red)">luar jam kerja</b>. '
-      + 'Periode: <b>'+per+'</b> · hari kerja: <b>'+hari+'</b>.';
+    hint.innerHTML = 'Tiket pada <b>'+jam+'</b> dihitung <b style="color:var(--green)">jam kerja</b>; di luar itu <b style="color:var(--red)">luar jam kerja</b> (termasuk 23:01–07:59).';
+    ohUpdateSummary();
   }
   const updEl=document.getElementById('oh-lastupd');
   if(updEl){
@@ -3921,8 +3948,6 @@ function renderOH(){
   const kpi=(icon,c,ci,label,val,sub)=>`<div class="kpi" style="--kc:var(--${c});--ki:var(--${ci})"><div class="kpi-accent"></div><div class="kpi-icon">${icon}</div><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>`;
   const kp=document.getElementById('oh-kpis');
   if(kp) kp.innerHTML =
-    kpi('🌙','red','red-l','Tiket Luar Jam Kerja', ohFmt(t.out), ohPct(t.out,t.total)+' dari '+ohFmt(t.total)+' tiket') +
-    kpi('📋','blue','blue-l','Total Tiket Masuk', ohFmt(t.total), 'Taptalk · termasuk bot/spam/junk') +
     kpi('⏱','amber','amber-l','Respons Luar Jam', isNaN(t.frtOut)?'—':t.frtOut.toFixed(1).replace('.',',')+' mnt',
         isNaN(t.frtIn)?'—':'vs '+t.frtIn.toFixed(1).replace('.',',')+' mnt di jam kerja'+(isNaN(t.frtOut/t.frtIn)?'':' · '+(t.frtOut/t.frtIn).toFixed(1).replace('.',',')+'× lebih lama')) +
     kpi('🤖','violet','violet-l','Ditangani Bot', ohFmt(t.un), 'chatbot auto-resolve · kebanyakan spam/misroute');
@@ -4078,26 +4103,6 @@ function renderOH(){
     }).join('');
   }
 
-  // grafik bulanan
-  const mc=document.getElementById('oh-month-chart');
-  if(mc && typeof Chart!=='undefined'){
-    if(OH_MONTHS.length){
-      const labels=OH_MONTHS.map(m=>OH_MON[m.m-1]+" '"+String(m.y).slice(2));
-      const vals=OH_MONTHS.map(m=>m.cases);
-      const cols=OH_MONTHS.map(m=>(ohMonth && ohMonth.y===m.y && ohMonth.m===m.m)?'#dc2626':'#bfdbfe');
-      if(ohMonthChart) ohMonthChart.destroy();
-      ohMonthChart=new Chart(mc.getContext('2d'),{type:'bar',
-        data:{labels,datasets:[{data:vals,backgroundColor:cols,borderRadius:3,barPercentage:.8}]},
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-          tooltip:{callbacks:{label:c=>ohFmt(c.raw)+' tiket'}}},
-          onClick:(evt,els)=>{ if(!els.length) return; const m=OH_MONTHS[els[0].index]; ohPickMonth(m.m,m.y); },
-          scales:{y:{beginAtZero:true,grid:{color:'#eef1f6'},ticks:{font:{size:9}}},
-                  x:{grid:{display:false},ticks:{font:{size:8.5},maxRotation:60,minRotation:0}}}}});
-    } else {
-      mc.parentElement.innerHTML='<div style="font-size:11.5px;color:var(--t3);padding:8px 0">Grafik bulanan belum tersedia — jalankan SQL tahap 2 dulu.</div>';
-    }
-  }
-
   const nc=document.getElementById('nc-luarjam'); if(nc) nc.textContent=ohFmt(t.out);
   // topbar: pakai konteks halaman ini (bukan angka live cs_tiket)
   if(curPage==='luarjam'){
@@ -4111,7 +4116,7 @@ function renderOH(){
       lu.textContent='Export Taptalk s.d. '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
     }
     const ss=document.getElementById('sync-status');
-    if(ss){ ss.textContent='☁ '+ohFmt(t.total)+' tiket (export) · per platform'; ss.title='Angka halaman ini dari export Taptalk, bukan tabel live cs_tiket'; }
+    if(ss){ ss.textContent='☁ '+ohFmt(t.total)+' tiket'; ss.title='Angka halaman ini dari export Taptalk, bukan tabel live cs_tiket'; }
   }
   const nt=document.getElementById('oh-note');
   if(nt) nt.innerHTML='📌 <b>Sumber data:</b> Taptalk · '+(OH_SRC==='supabase'
@@ -4161,6 +4166,26 @@ function ohFillFilters(){
   }
 }
 
+function ohUpdateSummary(){
+  const el=document.getElementById('oh-summary'); if(!el) return;
+  const jam=String(ohState.start).padStart(2,'0')+':00–'+String(ohState.end).padStart(2,'0')+':00';
+  const hari=ohState.days.length===7?'setiap hari':(ohState.days.map(d=>OH_DAYFULL[d]).join(', ')||'—');
+  el.textContent=jam+' · '+hari+' · '+ohPeriodLabel();
+}
+function ohResetFilters(){
+  ohState={start:8,end:23,days:[0,1,2,3,4,5,6]};
+  ohDate=''; OH_DATE=null; ohMonth=null; OH_MONTH=null; ohYear='';
+  const sh=document.getElementById('oh-start'), eh=document.getElementById('oh-end');
+  if(sh) sh.value='8'; if(eh) eh.value='23';
+  const de=document.getElementById('oh-date'); if(de) de.value='';
+  const ms=document.getElementById('oh-month'); if(ms) ms.value='';
+  const ys=document.getElementById('oh-year'); if(ys) ys.value='';
+  const ps=document.getElementById('oh-preset'); if(ps) ps.value='';
+  document.querySelectorAll('#page-luarjam .oh-day').forEach(d=>d.classList.add('on'));
+  try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){}
+  renderOH();
+}
+
 function ohInitControls(){
   try{ const st=JSON.parse(localStorage.getItem('ohState_v2')||'null'); if(st&&typeof st.start==='number'&&Array.isArray(st.days)) ohState=st; }catch(e){}
   const sh=document.getElementById('oh-start'), eh=document.getElementById('oh-end');
@@ -4181,15 +4206,17 @@ function ohInitControls(){
     try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){} renderOH(); });
   eh.addEventListener('change',()=>{ ohState.end=+eh.value; if(ohState.end<=ohState.start){ohState.start=Math.max(0,ohState.end-1);sh.value=ohState.start;}
     try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){} renderOH(); });
-  document.querySelectorAll('#page-luarjam .oh-pill').forEach(b=>b.addEventListener('click',()=>{
-    const pr=b.dataset.p.split(','), dn=pr[2].split('-').map(Number);
+  const ps=document.getElementById('oh-preset');
+  if(ps) ps.addEventListener('change',()=>{
+    const v=ps.value; if(!v) return;
+    const pr=v.split(','), dn=pr[2].split('-').map(Number);
     ohState.start=+pr[0]; ohState.end=+pr[1];
     ohState.days=Array.from({length:dn[1]-dn[0]+1},(_,i)=>dn[0]+i);
     sh.value=ohState.start; eh.value=ohState.end;
     document.querySelectorAll('#page-luarjam .oh-day').forEach(d=>d.classList.toggle('on',ohState.days.indexOf(+d.dataset.d)>=0));
     try{ localStorage.setItem('ohState_v2',JSON.stringify(ohState)); }catch(e2){}
-    renderOH();
-  }));
+    renderOH(); ps.value='';
+  });
   const ySel=document.getElementById('oh-year');
   if(ySel) ySel.addEventListener('change',()=>{
     ohYear=ySel.value||'';
