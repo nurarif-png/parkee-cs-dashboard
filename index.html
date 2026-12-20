@@ -61,7 +61,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-hei
 .nav-item{
   display:flex;align-items:center;gap:10px;
   padding:8px 10px;border-radius:var(--rs);
-  font-size:13px;font-weight:500;color:var(--t2);
+  font-size:12.5px;font-weight:500;color:var(--t2);white-space:nowrap;
   cursor:pointer;border:none;background:transparent;
   width:100%;text-align:left;transition:all .18s;
   margin-bottom:3px;
@@ -69,7 +69,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-hei
 .nav-item:hover{background:var(--bg);color:var(--t1);}
 .nav-item.active{background:var(--blue-l);color:var(--blue);font-weight:600;box-shadow:inset 0 0 0 1px var(--blue-m);}
 .nav-item .nav-icon{
-  font-size:15px;flex-shrink:0;width:30px;height:30px;
+  font-size:15px;flex-shrink:0;width:28px;height:28px;
   display:flex;align-items:center;justify-content:center;
   border-radius:9px;background:var(--bg2);transition:all .18s;
 }
@@ -583,6 +583,17 @@ canvas{display:block;width:100%!important;}
 .nav-sub.active{background:var(--blue-l) !important;color:var(--blue) !important;font-weight:700}
 .nav-sub.active .nav-icon{opacity:1}
 .plat-soon{font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--amber-l);color:var(--amber);margin-left:6px}
+.plat-soon.new{background:var(--green-l);color:var(--green);}
+.nav-item.plat-head{padding:9px 10px;font-weight:600;color:var(--t1);}
+.nav-item.plat-head:hover{background:var(--bg);}
+.plat-logo{background:#fff4e8 !important;}
+.plat-logo.wappin{background:#e9fbf1 !important;}
+.plat-logo.sapa{background:#eaf2ff !important;}
+.plat-logo.tiktok{background:#0f172a !important;}
+.plat-logo svg{display:block;}
+.nav-sub{padding-left:16px !important;font-size:12.5px;gap:8px;}
+.nav-sub .nav-ct{margin-left:auto;}
+.nav-sub.active .nav-ct{background:var(--white);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue-m);}
 .plat-empty{position:fixed;left:220px;right:0;top:var(--nav-h);bottom:0;background:var(--bg);z-index:180;display:flex;align-items:center;justify-content:center;padding:24px}
 .plat-empty-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);max-width:460px;padding:28px 26px;text-align:center}
 .plat-empty-card h3{font-size:17px;margin-bottom:8px}
@@ -699,56 +710,56 @@ canvas{display:block;width:100%!important;}
 
     <div class="plat-group" id="pg-taptalk">
       <button class="nav-item plat-head" onclick="togglePlat('taptalk')">
-        <span class="nav-icon">📱</span> Taptalk <span class="plat-caret">▾</span>
+        <span class="nav-icon plat-logo"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M3.5 7.2A3.2 3.2 0 0 1 6.7 4h10.6a3.2 3.2 0 0 1 3.2 3.2v6.1a3.2 3.2 0 0 1-3.2 3.2h-6.8L6 20.1v-3.6h-.3a2.2 2.2 0 0 1-2.2-2.2z" fill="#f97316"/><circle cx="8.6" cy="10.3" r="1.25" fill="#fff"/><circle cx="12" cy="10.3" r="1.25" fill="#fff"/><circle cx="15.4" cy="10.3" r="1.25" fill="#fff"/></svg></span> Taptalk <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub active" onclick="openPlat('taptalk','tiket',this)" id="nav-tiket">
-          <span class="nav-icon">📋</span> Tiket <span class="nav-ct" id="nc-tiket">–</span>
+          Tiket <span class="nav-ct" id="nc-tiket">–</span>
         </button>
         <button class="nav-item nav-sub" onclick="openPlat('taptalk','komplain',this)" id="nav-komplain">
-          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct" id="nc-komplain">–</span>
+          Komplain <span class="nav-ct" id="nc-komplain">–</span>
         </button>
       </div>
     </div>
 
     <div class="plat-group collapsed" id="pg-wappin">
       <button class="nav-item plat-head" onclick="togglePlat('wappin')">
-        <span class="nav-icon">💚</span> Wappin <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+        <span class="nav-icon plat-logo wappin"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.2 20.8l4.4-1.2A8.8 8.8 0 1 0 12 3.2z" fill="#25D366"/><path d="M9.1 8.3c.2 2.9 3.1 5.8 6 6l.9-1.7 2 .9c-.3 1.4-1.5 2.1-2.9 2-3.6-.3-6.8-3.5-7.1-7.1-.1-1.4.6-2.6 2-2.9l.9 2z" fill="#fff"/></svg></span> Wappin <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub" onclick="openPlat('wappin','tiket',this)" id="nav-wappin-tiket">
-          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+          Tiket <span class="nav-ct">–</span>
         </button>
         <button class="nav-item nav-sub" onclick="openPlat('wappin','komplain',this)" id="nav-wappin-komplain">
-          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+          Komplain <span class="nav-ct">–</span>
         </button>
       </div>
     </div>
 
     <div class="plat-group collapsed" id="pg-sapa">
       <button class="nav-item plat-head" onclick="togglePlat('sapa')">
-        <span class="nav-icon">👋</span> Sapa <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
+        <span class="nav-icon plat-logo sapa"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M2.8 6.4A3.1 3.1 0 0 1 5.9 3.3h8.2a3.1 3.1 0 0 1 3.1 3.1v4.3a3.1 3.1 0 0 1-3.1 3.1H9.3L5.4 16.6v-2.8h.5a3.1 3.1 0 0 1-3.1-3.1z" fill="#2563eb"/><path d="M16.4 10.3h1.8a3 3 0 0 1 3 3v2.3a3 3 0 0 1-3 3h-.4v2.6l-3.5-2.6h-1.9a3 3 0 0 1-2.7-1.7" fill="#facc15"/></svg></span> Sapa <span class="plat-soon">2027</span> <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub" onclick="openPlat('sapa','tiket',this)" id="nav-sapa-tiket">
-          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+          Tiket <span class="nav-ct">–</span>
         </button>
         <button class="nav-item nav-sub" onclick="openPlat('sapa','komplain',this)" id="nav-sapa-komplain">
-          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+          Komplain <span class="nav-ct">–</span>
         </button>
       </div>
     </div>
 
     <div class="plat-group collapsed" id="pg-tiktok">
       <button class="nav-item plat-head" onclick="togglePlat('tiktok')">
-        <span class="nav-icon">🛍️</span> TikTok Shop <span class="plat-soon">NEW</span> <span class="plat-caret">▾</span>
+        <span class="nav-icon plat-logo tiktok"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M16.6 3h-2.7v11.4a3 3 0 1 1-2.1-2.9V8.7a5.7 5.7 0 1 0 4.8 5.6V8.4c1 1 2.4 1.6 3.9 1.7V7.4c-2-.2-3.5-1.6-3.9-4.4z" fill="#fff"/><path d="M18.2 3h-1.6c.4 2.8 1.9 4.2 3.9 4.4V6.3c-1.4-.1-2.2-.9-2.3-3.3z" fill="#25f4ee"/><path d="M15.9 4.6c-.5-1-1.4-1.6-2.6-1.6v1.7c.7 0 1.2.2 1.6.7z" fill="#fe2c55"/></svg></span> TikTok Shop <span class="plat-soon new">NEW</span> <span class="plat-caret">▾</span>
       </button>
       <div class="plat-sub">
         <button class="nav-item nav-sub" onclick="openPlat('tiktok','tiket',this)" id="nav-tiktok-tiket">
-          <span class="nav-icon">📋</span> Tiket <span class="nav-ct">–</span>
+          Tiket <span class="nav-ct">–</span>
         </button>
         <button class="nav-item nav-sub" onclick="openPlat('tiktok','komplain',this)" id="nav-tiktok-komplain">
-          <span class="nav-icon">⚠️</span> Komplain <span class="nav-ct">–</span>
+          Komplain <span class="nav-ct">–</span>
         </button>
       </div>
     </div>
