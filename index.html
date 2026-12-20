@@ -897,7 +897,7 @@ canvas{display:block;width:100%!important;}
     <div class="kpi" style="--kc:var(--green);--ki:var(--green-l)"><div class="kpi-accent"></div><div class="kpi-icon">✅</div><div class="kpi-label">Non-Komplain</div><div class="kpi-val" id="t-non">–</div><div class="kpi-trend" id="t-non-trend"></div><div class="kpi-sub">Inquiry, Spam, Request, BC</div></div>
     <div class="kpi" style="--kc:var(--amber);--ki:var(--amber-l)"><div class="kpi-accent"></div><div class="kpi-icon">📊</div><div class="kpi-label">% Komplain</div><div class="kpi-val" id="t-pct">–</div><span class="kpi-badge" id="t-pct-badge"></span><div class="kpi-trend" id="t-pct-trend"></div><div class="kpi-sub">Rasio komplain dari total</div></div>
     <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">🎯</div><div class="kpi-label">FCR Rate</div><div class="kpi-val" id="t-fcr">–</div><span class="kpi-badge" id="t-fcr-badge">–</span><div class="kpi-trend" id="t-fcr-trend"></div><div class="kpi-sub">Closed by CS (non-bot)</div></div>
-    <div class="kpi" style="--kc:var(--violet);--ki:var(--violet-l)"><div class="kpi-accent"></div><div class="kpi-icon">⏱️</div><div class="kpi-label">Avg First Response</div><div class="kpi-val" id="t-frt">–</div><span class="kpi-badge" id="t-frt-badge">–</span><div class="kpi-trend" id="t-frt-trend"></div><div class="kpi-sub">Respons pertama · tiket agen · s/d 6 Des 2026</div></div>
+    <div class="kpi" style="--kc:var(--violet);--ki:var(--violet-l)"><div class="kpi-accent"></div><div class="kpi-icon">⏱️</div><div class="kpi-label">Avg First Response</div><div class="kpi-val" id="t-frt">–</div><span class="kpi-badge" id="t-frt-badge">–</span><div class="kpi-trend" id="t-frt-trend"></div><div class="kpi-sub">Respons pertama · tiket agen · target ≤7 mnt</div></div>
     <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">⏳</div><div class="kpi-label">Avg Case Resolution</div><div class="kpi-val" id="t-res">–</div><span class="kpi-badge" id="t-res-badge">–</span><div class="kpi-trend" id="t-res-trend"></div><div class="kpi-sub" id="t-res-sub">Durasi tiket selesai · tiket agen</div></div>
   </div>
   <!-- DATA INFO ROW -->
@@ -1744,17 +1744,17 @@ function buildRT(){
   resEl.textContent=fmtDur(res);
   var sub=document.getElementById('t-res-sub');
   var rate=s.cases?s.resN/s.cases*100:null;
-  if(sub)sub.textContent=(rate!=null?rate.toFixed(1).replace('.',',')+'% tiket selesai · ':'')+'durasi rata-rata agen';
+  if(sub)sub.textContent=(rate!=null?rate.toFixed(1).replace('.',',')+'% tiket selesai · ':'')+'target ≤4 jam';
   // badges
   var fb=document.getElementById('t-frt-badge');
   if(fb){ if(frt==null){fb.className='kpi-badge';fb.textContent='–';}
-    else if(frt<=300){fb.className='kpi-badge kb-ok';fb.textContent='GOOD';}
-    else if(frt<=600){fb.className='kpi-badge kb-warn';fb.textContent='FAIR';}
+    else if(frt<=420){fb.className='kpi-badge kb-ok';fb.textContent='GOOD';}
+    else if(frt<=630){fb.className='kpi-badge kb-warn';fb.textContent='FAIR';}
     else {fb.className='kpi-badge kb-crit';fb.textContent='HIGH';} }
   var rb=document.getElementById('t-res-badge');
   if(rb){ if(res==null){rb.className='kpi-badge';rb.textContent='–';}
-    else if(res<=3600){rb.className='kpi-badge kb-ok';rb.textContent='GOOD';}
-    else if(res<=7200){rb.className='kpi-badge kb-warn';rb.textContent='FAIR';}
+    else if(res<=14400){rb.className='kpi-badge kb-ok';rb.textContent='GOOD';}
+    else if(res<=21600){rb.className='kpi-badge kb-warn';rb.textContent='FAIR';}
     else {rb.className='kpi-badge kb-crit';rb.textContent='HIGH';} }
   // trend vs periode sebelumnya (panjang sama)
   var pm=rtPrevMonths(months); var p=pm.length?rtSum(pm,agent):null;
