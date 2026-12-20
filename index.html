@@ -1528,6 +1528,7 @@ function showPage(id,btn){
   document.getElementById('page-'+id).classList.add('active');
   if(btn) btn.classList.add('active');
   document.getElementById('fb-'+id)?.classList.remove('hidden');
+  (function(){var hasSub=document.getElementById('fb-'+id);var mn=document.querySelector('.main');if(mn)mn.style.paddingTop=hasSub?'':'calc(var(--nav-h) + 24px)';})();
   document.getElementById('topbar-title').textContent = PAGE_TITLES[id] || id;
   if(id!=='luarjam' && window._ohTopbarSaved){
     const lu2=document.getElementById('last-update-text'), ss2=document.getElementById('sync-status');
