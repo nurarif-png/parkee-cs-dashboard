@@ -176,7 +176,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);min-hei
 /* KPI */
 .kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px 20px 16px;position:relative;overflow:hidden;box-shadow:var(--sh-sm);transition:box-shadow .2s,transform .2s;}
 .kpi:hover{box-shadow:var(--sh-lg);transform:translateY(-2px);}
-.kpi-accent{display:none;}
+.kpi-accent{display:block;position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--blue));opacity:.95;}
+.kpi-bar{margin-top:14px;}
+.kpi-bar-track{position:relative;height:6px;border-radius:4px;background:var(--bg2);overflow:hidden;}
+.kpi-bar-fill{height:100%;border-radius:4px;background:var(--green);width:0;transition:width .5s ease;}
+.kpi-bar-fill.warn{background:var(--amber);}
+.kpi-bar-fill.crit{background:var(--red);}
+.kpi-bar-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:600;color:var(--t3);margin-top:6px;}
+.kpi-bar-foot span:last-child{text-align:right;}
 .kpi-icon{width:38px;height:38px;border-radius:12px;background:var(--ki,var(--blue-l));display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);}
 .kpi-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
 .kpi-val{font-size:25px;font-weight:800;color:var(--t1);font-family:'JetBrains Mono',monospace;letter-spacing:-1px;line-height:1;}
@@ -890,15 +897,18 @@ canvas{display:block;width:100%!important;}
     <div><div class="ph-title">📋 Tiket — Taptalk</div><div class="ph-sub">Data sistem Taptalk · Semua channel</div></div>
     <span class="badge badge-blue">TAPTALK SYSTEM</span>
   </div>
-  <div class="sl">Key Performance Indicators</div>
-  <div class="g7">
-    <div class="kpi" style="--kc:var(--blue);--ki:var(--blue-l)"><div class="kpi-accent"></div><div class="kpi-icon">📋</div><div class="kpi-label">Total Tiket</div><div class="kpi-val" id="t-total">–</div><div class="kpi-trend" id="t-total-trend"></div><div class="kpi-sub">Seluruh channel</div></div>
-    <div class="kpi" style="--kc:var(--red);--ki:var(--red-l)"><div class="kpi-accent"></div><div class="kpi-icon">⚠️</div><div class="kpi-label">Total Komplain</div><div class="kpi-val" id="t-komp">–</div><div class="kpi-trend" id="t-komp-trend"></div><div class="kpi-sub">Berlabel "Komplain"</div></div>
-    <div class="kpi" style="--kc:var(--green);--ki:var(--green-l)"><div class="kpi-accent"></div><div class="kpi-icon">✅</div><div class="kpi-label">Non-Komplain</div><div class="kpi-val" id="t-non">–</div><div class="kpi-trend" id="t-non-trend"></div><div class="kpi-sub">Inquiry, Spam, Request, BC</div></div>
-    <div class="kpi" style="--kc:var(--amber);--ki:var(--amber-l)"><div class="kpi-accent"></div><div class="kpi-icon">📊</div><div class="kpi-label">% Komplain</div><div class="kpi-val" id="t-pct">–</div><span class="kpi-badge" id="t-pct-badge"></span><div class="kpi-trend" id="t-pct-trend"></div><div class="kpi-sub">Rasio komplain dari total</div></div>
-    <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">🎯</div><div class="kpi-label">FCR Rate</div><div class="kpi-val" id="t-fcr">–</div><span class="kpi-badge" id="t-fcr-badge">–</span><div class="kpi-trend" id="t-fcr-trend"></div><div class="kpi-sub">Closed by CS (non-bot)</div></div>
-    <div class="kpi" style="--kc:var(--violet);--ki:var(--violet-l)"><div class="kpi-accent"></div><div class="kpi-icon">⏱️</div><div class="kpi-label">Avg First Response</div><div class="kpi-val" id="t-frt">–</div><span class="kpi-badge" id="t-frt-badge">–</span><div class="kpi-trend" id="t-frt-trend"></div><div class="kpi-sub">Respons pertama · tiket agen · target ≤7 mnt</div></div>
-    <div class="kpi" style="--kc:var(--teal);--ki:var(--teal-l)"><div class="kpi-accent"></div><div class="kpi-icon">⏳</div><div class="kpi-label">Avg Case Resolution</div><div class="kpi-val" id="t-res">–</div><span class="kpi-badge" id="t-res-badge">–</span><div class="kpi-trend" id="t-res-trend"></div><div class="kpi-sub" id="t-res-sub">Durasi tiket selesai · tiket agen</div></div>
+  <div class="sl">Kinerja Utama</div>
+  <div class="g3">
+    <div class="kpi kpi-perf" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">FCR Rate</div><span class="kpi-badge" id="t-fcr-badge">–</span><div class="kpi-val" id="t-fcr">–</div><div class="kpi-sub">Closed by CS (non-bot)</div><div class="kpi-bar"><div class="kpi-bar-track"><div class="kpi-bar-fill" id="t-fcr-bar"></div></div><div class="kpi-bar-foot"><span>0%</span><span>100%</span></div></div><div class="kpi-trend" id="t-fcr-trend"></div></div>
+    <div class="kpi kpi-perf" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Avg First Response</div><span class="kpi-badge" id="t-frt-badge">–</span><div class="kpi-val" id="t-frt">–</div><div class="kpi-sub">Respons pertama · tiket agen</div><div class="kpi-bar"><div class="kpi-bar-track"><div class="kpi-bar-fill" id="t-frt-bar"></div></div><div class="kpi-bar-foot"><span id="t-frt-foot">–</span><span>Target ≤ 7 mnt</span></div></div><div class="kpi-trend" id="t-frt-trend"></div></div>
+    <div class="kpi kpi-perf" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Avg Case Resolution</div><span class="kpi-badge" id="t-res-badge">–</span><div class="kpi-val" id="t-res">–</div><div class="kpi-sub" id="t-res-sub">% tiket selesai</div><div class="kpi-bar"><div class="kpi-bar-track"><div class="kpi-bar-fill" id="t-res-bar"></div></div><div class="kpi-bar-foot"><span id="t-res-foot">–</span><span>Target ≤ 4 jam</span></div></div><div class="kpi-trend" id="t-res-trend"></div></div>
+  </div>
+  <div class="sl">Volume Tiket</div>
+  <div class="g4">
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Total Tiket</div><div class="kpi-val" id="t-total">–</div><div class="kpi-trend" id="t-total-trend"></div><div class="kpi-sub">Seluruh channel</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kpi-accent"></div><div class="kpi-label">Total Komplain</div><div class="kpi-val" id="t-komp">–</div><div class="kpi-trend" id="t-komp-trend"></div><div class="kpi-sub">Berlabel "Komplain"</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Non-Komplain</div><div class="kpi-val" id="t-non">–</div><div class="kpi-trend" id="t-non-trend"></div><div class="kpi-sub">Inquiry, Spam, Request, BC</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">% Komplain</div><span class="kpi-badge" id="t-pct-badge"></span><div class="kpi-val" id="t-pct">–</div><div class="kpi-trend" id="t-pct-trend"></div><div class="kpi-sub">Rasio komplain dari total</div></div>
   </div>
   <!-- DATA INFO ROW -->
   <div id="tiket-data-info" style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:10px 16px;background:var(--blue-l);border:1px solid var(--blue-m);border-radius:var(--rs)">
@@ -1744,7 +1754,7 @@ function buildRT(){
   resEl.textContent=fmtDur(res);
   var sub=document.getElementById('t-res-sub');
   var rate=s.cases?s.resN/s.cases*100:null;
-  if(sub)sub.textContent=(rate!=null?rate.toFixed(1).replace('.',',')+'% tiket selesai · ':'')+'target ≤4 jam';
+  if(sub)sub.textContent=(rate!=null?rate.toFixed(1).replace('.',',')+'% tiket selesai':'% tiket selesai');
   // badges
   var fb=document.getElementById('t-frt-badge');
   if(fb){ if(frt==null){fb.className='kpi-badge';fb.textContent='–';}
@@ -1759,6 +1769,27 @@ function buildRT(){
   // trend vs periode sebelumnya (panjang sama)
   var pm=rtPrevMonths(months); var p=pm.length?rtSum(pm,agent):null;
   var pf=p&&p.frtN?p.frtS/p.frtN:null, pr=p&&p.resN?p.resS/p.resN:null;
+  // progress bar vs target (0..100% dari batas)
+  function setBar(barId,footId,secs,target){
+    var bar=document.getElementById(barId),foot=document.getElementById(footId);
+    if(!bar)return;
+    if(secs==null||!isFinite(secs)||secs<=0){bar.style.width='0%';if(foot)foot.textContent='–';return;}
+    var p=secs/target*100;
+    bar.style.width=Math.max(0,Math.min(100,p))+'%';
+    bar.className='kpi-bar-fill'+(p<=100?'':(p<=150?' warn':' crit'));
+    if(foot)foot.textContent=Math.round(p)+'% dari batas';
+  }
+  setBar('t-frt-bar','t-frt-foot',frt,420);
+  setBar('t-res-bar','t-res-foot',res,14400);
+  // warna accent mengikuti status (hijau/kuning/merah)
+  function setAccent(valId,secs,target){
+    var el=document.getElementById(valId); if(!el)return; var card=el.closest('.kpi'); if(!card)return;
+    if(secs==null||!isFinite(secs)||secs<=0){card.style.setProperty('--kc','var(--t3)');return;}
+    var p=secs/target;
+    card.style.setProperty('--kc',p<=1?'var(--green)':(p<=1.5?'var(--amber)':'var(--red)'));
+  }
+  setAccent('t-frt',frt,420);
+  setAccent('t-res',res,14400);
   try{ renderTrend('t-frt-trend',frt,pf,'down'); renderTrend('t-res-trend',res,pr,'down'); }catch(e){}
 }
 
@@ -1770,7 +1801,7 @@ function buildTiket(){
   document.getElementById('t-total').textContent=N(total);
   document.getElementById('t-komp').textContent=N(komp);
   document.getElementById('t-non').textContent=N(total-komp);
-  document.getElementById('t-pct').textContent=total>0?(komp/total*100).toFixed(1)+'%':'–';
+  document.getElementById('t-pct').textContent=total>0?(komp/total*100).toFixed(1).replace('.',',')+' %':'–';
   document.getElementById('nc-tiket').textContent=N(total);
 
   // FCR: closed by non-bot
@@ -1779,10 +1810,14 @@ function buildTiket(){
   const fcrPct=total>0?(closedByCS/total*100).toFixed(1):0;
   const fcrEl=document.getElementById('t-fcr');
   const fcrBadge=document.getElementById('t-fcr-badge');
-  fcrEl.textContent=fcrPct+'%';
+  fcrEl.textContent=fcrPct.replace('.',',')+' %';
   if(+fcrPct>=90){fcrBadge.className='kpi-badge kb-ok';fcrBadge.textContent='GOOD';}
   else if(+fcrPct>=75){fcrBadge.className='kpi-badge kb-warn';fcrBadge.textContent='FAIR';}
   else{fcrBadge.className='kpi-badge kb-crit';fcrBadge.textContent='LOW';}
+  var fcrBar=document.getElementById('t-fcr-bar');
+  if(fcrBar){fcrBar.style.width=Math.max(0,Math.min(100,+fcrPct))+'%';fcrBar.className='kpi-bar-fill'+(+fcrPct>=90?'':(+fcrPct>=75?' warn':' crit'));}
+  var fcrCard=fcrEl.closest('.kpi');
+  if(fcrCard)fcrCard.style.setProperty('--kc',+fcrPct>=90?'var(--green)':(+fcrPct>=75?'var(--amber)':'var(--red)'));
 
   try{ buildRT(); }catch(e){}
 
