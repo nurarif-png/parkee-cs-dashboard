@@ -972,6 +972,48 @@ canvas{display:block;width:100%!important;}
   </div>
 </div>
 
+<!-- PAGE: TIKTOK SHOP -->
+<div class="page" id="page-tiktok">
+  <div class="ph">
+    <div>
+      <div class="ph-title">🛍️ TikTok Shop — Laporan Operasional</div>
+      <div class="ph-sub">TikTok Shop Seller Center · Service Analytics · 15–21 Des 2026 (7 hari terakhir)</div>
+    </div>
+    <span class="badge badge-green">TIKTOK SHOP</span>
+  </div>
+
+  <div class="sl">Volume Chat</div>
+  <div class="g4">
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Jumlah Chat</div><div class="kpi-val">13</div><div class="kpi-trend trend-up">▲ 85,71%</div><div class="kpi-sub">Semua percakapan · periode 7 hari</div></div>
+    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-accent"></div><div class="kpi-label">Chat AI Saja</div><div class="kpi-val">11</div><div class="kpi-sub">Selesai oleh asisten otomatis</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Chat Agen Saja</div><div class="kpi-val">1</div><div class="kpi-sub">Ditangani agen manusia</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">AI → Agen</div><div class="kpi-val">1</div><div class="kpi-sub">Bot eskalasi ke agen</div></div>
+  </div>
+
+  <div class="sl">Performa Layanan</div>
+  <div class="g3">
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Tingkat Kepuasan</div><div class="kpi-val">82,3%</div><div class="kpi-sub">30% teratas (benchmark)</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Respons ≤ 12 Jam</div><div class="kpi-val">100%</div><div class="kpi-trend trend-flat">▲ 0%</div><div class="kpi-sub">30% teratas: 95,23%</div></div>
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Waktu Respons Rata-rata</div><div class="kpi-val">27,6 mnt</div><div class="kpi-trend trend-up">▼ -57,74%</div><div class="kpi-sub">30% teratas: 117,2 menit</div></div>
+  </div>
+
+  <div class="sl">Konversi Penjualan</div>
+  <div class="g3">
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Pendapatan Setelah Merespons</div><div class="kpi-val">$0</div><div class="kpi-sub">Payment amount from post-inquiry orders</div></div>
+    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-accent"></div><div class="kpi-label">Pesanan Setelah Merespons</div><div class="kpi-val">0</div><div class="kpi-sub">Order dalam 7 hari setelah chat</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">Konversi Penjualan</div><div class="kpi-val">0%</div><div class="kpi-sub">Chatting customer yang beli</div></div>
+  </div>
+
+  <div class="sl">Risiko Chat</div>
+  <div class="g3">
+    <div class="kpi" style="--kc:var(--red)"><div class="kpi-accent"></div><div class="kpi-label">Risiko Chat</div><div class="kpi-val">0</div><div class="kpi-sub">sesi flagged · periode 7 hari</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">Agen yang Terpengaruh</div><div class="kpi-val">0</div><div class="kpi-sub">Agen terlibat pelanggaran</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kpi-accent"></div><div class="kpi-label">Persentase Risiko</div><div class="kpi-val">0%</div><div class="kpi-sub">Risiko chat / total chat</div></div>
+  </div>
+
+  <div style="font-size:11px;color:var(--t3);margin:-4px 0 18px 2px;line-height:1.55">📌 <b>Catatan:</b> Snapshot TikTok Shop Seller Center → <b>Service Analytics → Laporan operasional</b>, periode <b>15–21 Des 2026</b>. Export raw data ada di halaman detail per modul (Chat Volume · Service Performance · Sales Conversion · Chat Risks · Agent Performance). Data belum auto-sync.</div>
+</div>
+
 <!-- PAGE: BROADCAST COST -->
 <div class="page" id="page-broadcast">
   <div class="ph">
@@ -1505,6 +1547,14 @@ let curPlatform = 'taptalk';
 function togglePlat(p){ const g=document.getElementById('pg-'+p); if(g) g.classList.toggle('collapsed'); }
 function openPlat(p,page,btn){
   curPlatform = p;
+  if(p==='tiktok'){
+    showPage('tiktok', null);
+    document.querySelectorAll('.nav-sub').forEach(b=>b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    var tt=document.getElementById('topbar-title');
+    if(tt) tt.textContent='TikTok Shop · Laporan Operasional';
+    return;
+  }
   document.querySelectorAll('.nav-sub').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   showPage(page, null);
@@ -1516,7 +1566,7 @@ function openPlat(p,page,btn){
   if(tx) tx.textContent = 'Menu ' + PLATFORMS[p].label + ' sudah disiapkan. Data tiket & komplain akan tampil setelah integrasi berjalan.';
 }
 
-const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🎫 Ticket Distribution', settings:'⚙️ Pengaturan'};
+const PAGE_TITLES = {tiket:'📋 Tiket', komplain:'⚠️ Komplain', recon:'🔄 Rekonsiliasi', broadcast:'📣 Broadcast Cost', luarjam:'🎫 Ticket Distribution', settings:'⚙️ Pengaturan', tiktok:'🛍️ TikTok Shop'};
 function toggleMobileSidebar(){
   document.getElementById('sidebar')?.classList.toggle('open');
   document.getElementById('sidebar-overlay')?.classList.toggle('open');
@@ -2744,7 +2794,7 @@ const CS_USERS=[
 const ALL_PAGES=['tiket','komplain','recon','broadcast'];
 const PAGE_LABELS={tiket:'Tiket',komplain:'Komplain',recon:'Rekonsiliasi',broadcast:'Broadcast Cost'};
 function hasAccess(page){
-  if(page==='luarjam')return true;
+  if(page==='luarjam'||page==='tiktok')return true;
   if(page==='tiket'||page==='komplain')return true;
   if(!currentUser)return false;
   if(currentUser.role==='admin')return true;
