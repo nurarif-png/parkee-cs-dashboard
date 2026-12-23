@@ -961,6 +961,7 @@ canvas{display:block;width:100%!important;}
     <div>
       <div class="ph-title">🛍️ TikTok Shop — Laporan Operasional</div>
       <div class="ph-sub" id="tt-period">TikTok Shop Seller Center · Service Analytics</div>
+      <div style="font-size:10.5px;color:var(--t3);margin-top:3px" id="tt-lastupdate"></div>
     </div>
     <span class="badge badge-green">MARKETPLACE</span>
   </div>
@@ -3346,6 +3347,13 @@ function renderTiktok(){
   tkSet('tt-k-ai',N(Math.round(sum(daily,'chat_ai'))));
   tkSet('tt-k-agent',N(Math.round(sum(daily,'chat_agent'))));
   tkSet('tt-k-aiagent',N(Math.round(sum(daily,'chat_ai_agent'))));
+  var lu=null;
+  daily.concat(cats).forEach(function(x){if(x.updated_at&&(!lu||x.updated_at>lu))lu=x.updated_at;});
+  var luEl=document.getElementById('tt-lastupdate');
+  if(luEl){
+    if(lu){var ld=new Date(lu);luEl.textContent='🕒 Data ditarik: '+ld.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';}
+    else luEl.textContent='🕒 Data ditarik: —';
+  }
   if(daily.length){
     tkSet('tt-period','TikTok Shop Seller Center · Service Analytics · '+tkDateLabel(daily[0].date)+' – '+tkDateLabel(daily[daily.length-1].date));
   }
