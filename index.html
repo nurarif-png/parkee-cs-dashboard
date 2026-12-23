@@ -3433,7 +3433,7 @@ async function loadTiktok(){
     if(d&&d.length)TK.daily=d;
     if(c&&c.length)TK.category=c;
   }catch(e){/* tabel belum ada → pakai data embedded */}
-  if(curPage==='tiktok')renderTiktok();
+  if(curPage==='tiktok'){renderTiktok();updateLastUpdateInfo();}
 }
 
 async function initDashboard(){
@@ -3552,6 +3552,28 @@ async function bootAuth(){
 // LAST UPDATE INFO
 // ════════════════════════════════════
 function updateLastUpdateInfo() {
+  // ── Topbar per platform: jangan tampilkan angka Taptalk di halaman platform lain ──
+  (function(){
+    const _topEl=document.getElementById('last-update-text'),_ssEl=document.getElementById('sync-status');
+    if(window._curPage==='tiktok'){
+      var tkLu=null,tkChats=0;
+      (TK.daily&&TK.daily.length?TK.daily:TK_EMBED.daily||[]).forEach(function(x){if(x.updated_at&&(!tkLu||x.updated_at>tkLu))tkLu=x.updated_at;tkChats+=(parseFloat(x.chats)||0);});
+      if(_topEl)_topEl.textContent=tkLu?('Data ditarik: '+new Date(tkLu).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})):'TikTok Shop';
+      if(_ssEl){_ssEl.textContent='🛍️ '+N(Math.round(tkChats))+' chat';_ssEl.title='Data halaman TikTok Shop';_ssEl.setAttribute('data-plat','tiktok');}
+      return;
+    }
+    if((window._curPage==='tiket'||window._curPage==='komplain')&&curPlatform==='wappin'){
+      if(_topEl)_topEl.textContent='Wappin — belum ada data';
+      if(_ssEl){_ssEl.textContent='💚 0 data';_ssEl.title='Data Wappin belum ada';_ssEl.setAttribute('data-plat','wappin');}
+      return;
+    }
+    if(_ssEl&&_ssEl.getAttribute('data-plat')){
+      _ssEl.removeAttribute('data-plat');_ssEl.title='';
+      _ssEl.textContent='☁ '+N(D.tiket.rows.length)+' tiket · '+N(D.komplain.detail.length>0?D.komplain.detail.length:D.komplain.rows.length)+' komplain';
+    }
+  })();
+  if (window._curPage === 'tiktok') return;
+  if ((window._curPage === 'tiket' || window._curPage === 'komplain') && curPlatform === 'wappin') return;
   const ds = EXTRA.date_stats;
   if (!ds) return;
 
