@@ -960,41 +960,57 @@ canvas{display:block;width:100%!important;}
   <div class="ph">
     <div>
       <div class="ph-title">🛍️ TikTok Shop — Laporan Operasional</div>
-      <div class="ph-sub">TikTok Shop Seller Center · Service Analytics · 15–21 Des 2026 (7 hari terakhir)</div>
+      <div class="ph-sub" id="tt-period">TikTok Shop Seller Center · Service Analytics</div>
     </div>
-    <span class="badge badge-green">TIKTOK SHOP</span>
+    <span class="badge badge-green">MARKETPLACE</span>
   </div>
 
   <div class="sl">Volume Chat</div>
   <div class="g4">
-    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Jumlah Chat</div><div class="kpi-val">13</div><div class="kpi-trend trend-up">▲ 85,71%</div><div class="kpi-sub">Semua percakapan · periode 7 hari</div></div>
-    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-accent"></div><div class="kpi-label">Chat AI Saja</div><div class="kpi-val">11</div><div class="kpi-sub">Selesai oleh asisten otomatis</div></div>
-    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Chat Agen Saja</div><div class="kpi-val">1</div><div class="kpi-sub">Ditangani agen manusia</div></div>
-    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">AI → Agen</div><div class="kpi-val">1</div><div class="kpi-sub">Bot eskalasi ke agen</div></div>
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Jumlah Chat</div><div class="kpi-val" id="tt-k-chats">–</div><div class="kpi-sub">Semua percakapan</div></div>
+    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-accent"></div><div class="kpi-label">Chat AI Saja</div><div class="kpi-val" id="tt-k-ai">–</div><div class="kpi-sub">Selesai oleh asisten otomatis</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Chat Agen Saja</div><div class="kpi-val" id="tt-k-agent">–</div><div class="kpi-sub">Ditangani agen manusia</div></div>
+    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">AI → Agen</div><div class="kpi-val" id="tt-k-aiagent">–</div><div class="kpi-sub">Bot eskalasi ke agen</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Volume Chat Harian</div><div class="panel-meta">stack: AI saja · Agen saja · AI→Agen</div></div>
+      <canvas id="tt-c-daily" height="190"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Kategori Chat</div><div class="panel-meta">jumlah chat per kategori</div></div>
+      <canvas id="tt-c-cat" height="190"></canvas>
+    </div>
   </div>
 
   <div class="sl">Performa Layanan</div>
   <div class="g3">
-    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Tingkat Kepuasan</div><div class="kpi-val">82,3%</div><div class="kpi-sub">30% teratas (benchmark)</div></div>
-    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Respons ≤ 12 Jam</div><div class="kpi-val">100%</div><div class="kpi-trend trend-flat">▲ 0%</div><div class="kpi-sub">30% teratas: 95,23%</div></div>
-    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Waktu Respons Rata-rata</div><div class="kpi-val">27,6 mnt</div><div class="kpi-trend trend-up">▼ -57,74%</div><div class="kpi-sub">30% teratas: 117,2 menit</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Tingkat Kepuasan</div><div class="kpi-val" id="tt-k-sat">–</div><div class="kpi-sub">rata-rata harian</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Respons ≤ 12 Jam</div><div class="kpi-val" id="tt-k-r12">–</div><div class="kpi-sub">rata-rata harian</div></div>
+    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Waktu Respons Rata-rata</div><div class="kpi-val" id="tt-k-avg">–</div><div class="kpi-sub">rata-rata harian</div></div>
   </div>
 
-  <div class="sl">Konversi Penjualan</div>
-  <div class="g3">
-    <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Pendapatan Setelah Merespons</div><div class="kpi-val">$0</div><div class="kpi-sub">Payment amount from post-inquiry orders</div></div>
-    <div class="kpi" style="--kc:var(--teal)"><div class="kpi-accent"></div><div class="kpi-label">Pesanan Setelah Merespons</div><div class="kpi-val">0</div><div class="kpi-sub">Order dalam 7 hari setelah chat</div></div>
-    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">Konversi Penjualan</div><div class="kpi-val">0%</div><div class="kpi-sub">Chatting customer yang beli</div></div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Waktu Respons Rata-rata Harian</div><div class="panel-meta">menit</div></div>
+      <canvas id="tt-c-avg" height="190"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Persentase Respons ≤ 12 Jam Harian</div><div class="panel-meta">%</div></div>
+      <canvas id="tt-c-r12" height="190"></canvas>
+    </div>
   </div>
 
-  <div class="sl">Risiko Chat</div>
-  <div class="g3">
-    <div class="kpi" style="--kc:var(--red)"><div class="kpi-accent"></div><div class="kpi-label">Risiko Chat</div><div class="kpi-val">0</div><div class="kpi-sub">sesi flagged · periode 7 hari</div></div>
-    <div class="kpi" style="--kc:var(--amber)"><div class="kpi-accent"></div><div class="kpi-label">Agen yang Terpengaruh</div><div class="kpi-val">0</div><div class="kpi-sub">Agen terlibat pelanggaran</div></div>
-    <div class="kpi" style="--kc:var(--red)"><div class="kpi-accent"></div><div class="kpi-label">Persentase Risiko</div><div class="kpi-val">0%</div><div class="kpi-sub">Risiko chat / total chat</div></div>
+  <div class="sl">Performa per Kategori</div>
+  <div class="panel" style="margin-bottom:16px">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Kategori</th><th>Jumlah chat</th><th>Respons ≤ 12 jam</th><th>Waktu respons rata-rata</th><th>Tingkat kepuasan</th></tr></thead>
+      <tbody id="tt-tbl-cat"></tbody>
+    </table></div>
   </div>
 
-  <div style="font-size:11px;color:var(--t3);margin:-4px 0 18px 2px;line-height:1.55">📌 <b>Catatan:</b> Snapshot TikTok Shop Seller Center → <b>Service Analytics → Laporan operasional</b>, periode <b>15–21 Des 2026</b>. Export raw data ada di halaman detail per modul (Chat Volume · Service Performance · Sales Conversion · Chat Risks · Agent Performance). Data belum auto-sync.</div>
+  <div style="font-size:11px;color:var(--t3);margin:-4px 0 18px 2px;line-height:1.55">📌 <b>Catatan:</b> Sumber: TikTok Shop Seller Center → Service Analytics → Laporan operasional (export CSV per modul). Data disimpan di Supabase (<code>tiktok_daily</code> · <code>tiktok_category</code>).</div>
 </div>
 
 <!-- PAGE: BROADCAST COST -->
@@ -1579,6 +1595,7 @@ function showPage(id,btn){
     window._ohTopbarSaved=null;
   }
   closeMobileSidebar();
+  if(id==='tiktok')renderTiktok();
   applyFilters();
 }
 
@@ -3299,6 +3316,81 @@ function handleRT(topic,type,data){
 }
 
 // ── INIT ──
+
+// ── TIKTOK SHOP (Marketplace) ──────────────────────────────
+var TK={daily:[],category:[]};
+var TK_EMBED={
+  daily:[
+    {date:'2026-12-10',chats:2,chat_ai:1,chat_agent:0,chat_ai_agent:1,resp_12h_pct:100,satisfaction_pct:0,avg_response_min:179.2},
+    {date:'2026-12-13',chats:5,chat_ai:3,chat_agent:0,chat_ai_agent:2,resp_12h_pct:100,satisfaction_pct:0,avg_response_min:8.2},
+    {date:'2026-12-14',chats:1,chat_ai:1,chat_agent:0,chat_ai_agent:0,resp_12h_pct:0,satisfaction_pct:0,avg_response_min:0},
+    {date:'2026-12-15',chats:11,chat_ai:10,chat_agent:0,chat_ai_agent:1,resp_12h_pct:100,satisfaction_pct:0,avg_response_min:52.5},
+    {date:'2026-12-19',chats:1,chat_ai:0,chat_agent:1,chat_ai_agent:0,resp_12h_pct:100,satisfaction_pct:0,avg_response_min:2.6}
+  ],
+  category:[
+    {category:'Purnajual',chats:1,resp_12h_pct:null,satisfaction_pct:null,avg_response_min:null},
+    {category:'Logistik',chats:9,resp_12h_pct:null,satisfaction_pct:null,avg_response_min:null},
+    {category:'Sebelum pembelian',chats:1,resp_12h_pct:null,satisfaction_pct:null,avg_response_min:null},
+    {category:'Lainnya',chats:9,resp_12h_pct:100,satisfaction_pct:null,avg_response_min:50.2}
+  ]
+};
+function tkDateLabel(s){var d=new Date(s+'T00:00:00');return d.getDate()+' '+MO[d.getMonth()];}
+function tkSet(id,txt){var e=document.getElementById(id);if(e)e.textContent=txt;}
+function tkPct(v){if(v==null||v==='')return '–';return String(Math.round(parseFloat(v)*10)/10).replace('.',',')+'%';}
+function tkMin(v){if(v==null||v==='')return '–';return String(Math.round(parseFloat(v)*10)/10).replace('.',',')+' mnt';}
+function renderTiktok(){
+  var daily=((TK.daily&&TK.daily.length?TK.daily:TK_EMBED.daily)||[]).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
+  var cats=(TK.category&&TK.category.length?TK.category:TK_EMBED.category)||[];
+  var sum=function(arr,k){return arr.reduce(function(a,x){return a+(parseFloat(x[k])||0);},0);};
+  tkSet('tt-k-chats',N(Math.round(sum(daily,'chats'))));
+  tkSet('tt-k-ai',N(Math.round(sum(daily,'chat_ai'))));
+  tkSet('tt-k-agent',N(Math.round(sum(daily,'chat_agent'))));
+  tkSet('tt-k-aiagent',N(Math.round(sum(daily,'chat_ai_agent'))));
+  if(daily.length){
+    tkSet('tt-period','TikTok Shop Seller Center · Service Analytics · '+tkDateLabel(daily[0].date)+' – '+tkDateLabel(daily[daily.length-1].date));
+  }
+  var avgOf=function(k){var n=0,c=0;daily.forEach(function(x){if(x[k]!=null&&x[k]!==''){n+=parseFloat(x[k])||0;c++;}});return c?n/c:0;};
+  tkSet('tt-k-sat',tkPct(avgOf('satisfaction_pct')));
+  tkSet('tt-k-r12',tkPct(avgOf('resp_12h_pct')));
+  tkSet('tt-k-avg',tkMin(avgOf('avg_response_min')));
+  var labels=daily.map(function(x){return tkDateLabel(x.date);});
+  if(document.getElementById('tt-c-daily')){
+    dc('tt-c-daily');
+    charts['tt-c-daily']=new Chart(document.getElementById('tt-c-daily'),{type:'bar',data:{labels:labels,datasets:[
+      {label:'Chat AI saja',data:daily.map(function(x){return parseFloat(x.chat_ai)||0;}),backgroundColor:'#0891b2',borderRadius:3},
+      {label:'Chat agen saja',data:daily.map(function(x){return parseFloat(x.chat_agent)||0;}),backgroundColor:'#16a34a',borderRadius:3},
+      {label:'AI → Agen',data:daily.map(function(x){return parseFloat(x.chat_ai_agent)||0;}),backgroundColor:'#d97706',borderRadius:3}
+    ]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:'#f1f5f9'},ticks:{precision:0}}}}});
+  }
+  if(document.getElementById('tt-c-cat')){
+    dc('tt-c-cat');
+    charts['tt-c-cat']=new Chart(document.getElementById('tt-c-cat'),{type:'bar',data:{labels:cats.map(function(c){return c.category;}),datasets:[{data:cats.map(function(c){return parseFloat(c.chats)||0;}),backgroundColor:['#2563eb','#16a34a','#d97706','#7c3aed'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:'#f1f5f9'}},y:{grid:{display:false}}}}});
+  }
+  if(document.getElementById('tt-c-avg')){
+    dc('tt-c-avg');
+    charts['tt-c-avg']=new Chart(document.getElementById('tt-c-avg'),{type:'line',data:{labels:labels,datasets:[{data:daily.map(function(x){return parseFloat(x.avg_response_min)||0;}),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.07)',fill:true,tension:.35,pointRadius:3,borderWidth:2}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#f1f5f9'}}}}});
+  }
+  if(document.getElementById('tt-c-r12')){
+    dc('tt-c-r12');
+    charts['tt-c-r12']=new Chart(document.getElementById('tt-c-r12'),{type:'bar',data:{labels:labels,datasets:[{data:daily.map(function(x){return parseFloat(x.resp_12h_pct)||0;}),backgroundColor:daily.map(function(x){return (parseFloat(x.resp_12h_pct)||0)>=100?'rgba(22,163,74,.75)':'rgba(220,38,38,.7)';}),borderRadius:4,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,max:100,grid:{color:'#f1f5f9'},ticks:{callback:function(v){return v+'%';}}}}}});
+  }
+  var tb=document.getElementById('tt-tbl-cat');
+  if(tb){
+    tb.innerHTML=cats.map(function(c){
+      return '<tr><td>'+c.category+'</td><td class="mono">'+(c.chats!=null?N(c.chats):'–')+'</td><td class="mono">'+tkPct(c.resp_12h_pct)+'</td><td class="mono">'+tkMin(c.avg_response_min)+'</td><td class="mono">'+tkPct(c.satisfaction_pct)+'</td></tr>';
+    }).join('');
+  }
+}
+async function loadTiktok(){
+  try{
+    var d=await sbFetch('tiktok_daily?select=*&order=date.asc');
+    var c=await sbFetch('tiktok_category?select=*');
+    if(d&&d.length)TK.daily=d;
+    if(c&&c.length)TK.category=c;
+  }catch(e){/* tabel belum ada → pakai data embedded */}
+  if(curPage==='tiktok')renderTiktok();
+}
+
 async function initDashboard(){
   // ── One-time boot normalization for hardcoded D.komplain data ──
   // D.komplain.detail contains old raw pic values ("Operator", "Ops") that
@@ -3356,6 +3448,7 @@ async function initDashboard(){
   populateFilters();buildTiket();
   var ok=await loadFromSupabase();
   if(ok){populateFilters();if(curPage==='tiket')buildTiket();else if(curPage==='komplain')buildKomplain();else buildRecon();startRealtime();}
+  loadTiktok();
 }
 (function boot(){
   // Restore localStorage upload dates into EXTRA.date_stats
