@@ -1003,7 +1003,7 @@ canvas{display:block;width:100%!important;}
   <div class="sl">Performa Layanan</div>
   <div class="g3">
     <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Tingkat Kepuasan</div><div class="kpi-val" id="tt-k-sat">–</div><div class="kpi-sub">rata-rata harian</div></div>
-    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Respons ≤ 12 Jam</div><div class="kpi-val" id="tt-k-r12">–</div><div class="kpi-sub">rata-rata harian</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-accent"></div><div class="kpi-label">Respons ≤ 12 Jam</div><div class="kpi-val" id="tt-k-r12">–</div><div class="kpi-sub">bobot jumlah chat</div></div>
     <div class="kpi" style="--kc:var(--blue)"><div class="kpi-accent"></div><div class="kpi-label">Waktu Respons Rata-rata</div><div class="kpi-val" id="tt-k-avg">–</div><div class="kpi-sub">rata-rata harian</div></div>
   </div>
 
@@ -3388,8 +3388,10 @@ function renderTiktok(){
     tkSet('tt-period','TikTok Shop Seller Center · Service Analytics · '+tkDateLabel(daily[0].date)+' – '+tkDateLabel(daily[daily.length-1].date));
   }
   var avgOf=function(k){var n=0,c=0;daily.forEach(function(x){if(x[k]!=null&&x[k]!==''){n+=parseFloat(x[k])||0;c++;}});return c?n/c:0;};
+  // % respons <=12 jam: dihitung dari total chat (bobot per jumlah chat), bukan rata-rata harian
+  var wavgOf=function(k,w){var n=0,c=0;daily.forEach(function(x){var ww=parseFloat(x[w])||0;if(x[k]!=null&&x[k]!==''&&ww>0){n+=(parseFloat(x[k])||0)*ww;c+=ww;}});return c?n/c:0;};
   tkSet('tt-k-sat',tkPct(avgOf('satisfaction_pct')));
-  tkSet('tt-k-r12',tkPct(avgOf('resp_12h_pct')));
+  tkSet('tt-k-r12',tkPct(wavgOf('resp_12h_pct','chats')));
   tkSet('tt-k-avg',tkMin(avgOf('avg_response_min')));
   var labels=daily.map(function(x){return tkDateLabel(x.date);});
   if(document.getElementById('tt-c-daily')){
