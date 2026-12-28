@@ -3377,12 +3377,11 @@ function renderTiktok(){
   tkSet('tt-k-ai',N(Math.round(sum(daily,'chat_ai'))));
   tkSet('tt-k-agent',N(Math.round(sum(daily,'chat_agent'))));
   tkSet('tt-k-aiagent',N(Math.round(sum(daily,'chat_ai_agent'))));
-  var lu=null;
-  daily.concat(cats).forEach(function(x){if(x.updated_at&&(!lu||x.updated_at>lu))lu=x.updated_at;});
+  var luDate=null;
+  allDaily.forEach(function(x){if(x.date&&(!luDate||x.date>luDate))luDate=x.date;});
   var luEl=document.getElementById('tt-lastupdate');
   if(luEl){
-    if(lu){var ld=new Date(lu);luEl.textContent='🕒 Data ditarik: '+ld.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';}
-    else luEl.textContent='🕒 Data ditarik: —';
+    luEl.textContent=luDate?('🕒 Data per: '+new Date(luDate+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})):'🕒 Data per: —';
   }
   if(daily.length){
     tkSet('tt-period','TikTok Shop Seller Center · Service Analytics · '+tkDateLabel(daily[0].date)+' – '+tkDateLabel(daily[daily.length-1].date));
@@ -3559,8 +3558,8 @@ function updateLastUpdateInfo() {
     const _topEl=document.getElementById('last-update-text'),_ssEl=document.getElementById('sync-status');
     if(window._curPage==='tiktok'){
       var tkLu=null,tkChats=0;
-      (TK.daily&&TK.daily.length?TK.daily:TK_EMBED.daily||[]).forEach(function(x){if(x.updated_at&&(!tkLu||x.updated_at>tkLu))tkLu=x.updated_at;tkChats+=(parseFloat(x.chats)||0);});
-      if(_topEl)_topEl.textContent=tkLu?('Data ditarik: '+new Date(tkLu).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})):'TikTok Shop';
+      (TK.daily&&TK.daily.length?TK.daily:TK_EMBED.daily||[]).forEach(function(x){if(x.date&&(!tkLu||x.date>tkLu))tkLu=x.date;tkChats+=(parseFloat(x.chats)||0);});
+      if(_topEl)_topEl.textContent=tkLu?('Data per '+new Date(tkLu+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'})):'TikTok Shop';
       if(_ssEl){_ssEl.textContent='🛍️ '+N(Math.round(tkChats))+' chat';_ssEl.title='Data halaman TikTok Shop';_ssEl.setAttribute('data-plat','tiktok');}
       return;
     }
